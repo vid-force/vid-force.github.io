@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="vfBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#132433"/>
+      <stop offset="1" stop-color="#09121a"/>
+    </linearGradient>
+    <linearGradient id="vfForce" x1="25" y1="47" x2="50" y2="15" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3a98ff"/>
+      <stop offset="0.58" stop-color="#ff833a"/>
+      <stop offset="1" stop-color="#ff4d4f"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" fill="url(#vfBg)" stroke="#8ec8ff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- Left "V" observation ray descending to contact pivot -->
+  <path d="M14.5 20.5 L25.5 46.5" stroke="#dbeeff" stroke-opacity="0.92" stroke-width="4.4" stroke-linecap="round"/>
+  <!-- Right curved 3D articulation & force trajectory sweeping upward -->
+  <path d="M25.5 46.5 C30 33, 38.5 23, 49.5 16.5" stroke="url(#vfForce)" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M40.8 15.6 L50.2 16.0 L46.6 24.8" stroke="#ff564e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Luminous contact pivot -->
+  <circle cx="25.5" cy="46.5" r="4.2" fill="#0b151e" stroke="#66b6ff" stroke-width="2.6"/>
+</svg>

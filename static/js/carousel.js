@@ -1,54 +1,255 @@
-/* Simulation carousel: one slide per object, shared toggles for the along-path stiffness K and the end condition.
-   Without JavaScript the four slides stay stacked with their default video (K = 100 N/m, rigid end stop). */
+/* Section 05 Spot Constant-Force Sweep & Section 06 MuJoCo Rigid-Stop 2x2 Frosted Grid + Impact Energy Chart/Table */
 (function () {
   "use strict";
-  var root = document.querySelector("[data-sim-carousel]");
-  if (!root) return;
-  var slides = Array.prototype.slice.call(root.querySelectorAll(".sim-slide"));
-  var track = root.querySelector(".sim-track");
-  var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-go]"));
-  var kButtons = Array.prototype.slice.call(root.querySelectorAll("[data-k]"));
-  var endButtons = Array.prototype.slice.call(root.querySelectorAll("[data-end]"));
-  var state = { index: parseInt(root.getAttribute("data-start") || "0", 10), k: "100", end: root.getAttribute("data-end") || "stop" };
-  var VERSION = "?v=20261110e";   /* bump when the videos are regenerated */
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) track.style.transition = "none";
+  var DATA = window.VIDFORCE_DATA;
 
-  function load(slide, play) {
-    var video = slide.querySelector("video");
-    var base = "videos/sim/" + slide.getAttribute("data-twin") + (state.end === "hand" ? "_hand_in_gap" : "") + "_K" + state.k;
-    if (video.getAttribute("data-base") !== base) {
-      video.setAttribute("data-base", base);
-      video.poster = base + ".jpg" + VERSION;
-      video.src = base + ".mp4" + VERSION;
-      video.load();
+  /* Section 05: Spot constant-force sweep interactive selector */
+  var sweepGrid = document.getElementById("spotSweepGrid");
+  var sweepVideo = document.getElementById("spotSweepVideo");
+  if (sweepGrid && DATA && DATA.benchmarks && DATA.benchmarks.spot_sweep) {
+    var segStarts = [0.68, 0.0, 0.17, 0.34, 0.51];
+    DATA.benchmarks.spot_sweep.forEach(function (item, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sweep-card" + (item.safe ? " safe" : "") + (idx === 0 ? " active" : "");
+      var keText = item.ke_j === "×" ? "&ndash;" : (item.ke_j + " J");
+      btn.innerHTML =
+        '<strong>' + item.cond + '</strong>' +
+        '<span class="sw-out">' + item.outcome + '</span>' +
+        '<div class="sw-metrics">' +
+          '<div class="sw-row"><span>Peak / limit</span><b>' + item.max_n.toFixed(1) + ' / ' + item.limit_n.toFixed(1) + ' N</b></div>' +
+          '<div class="sw-row"><span>End speed</span><b>' + item.speed_cms + ' cm/s</b></div>' +
+          '<div class="sw-row"><span>End energy</span><b>' + keText + '</b></div>' +
+        '</div>';
+      btn.addEventListener("click", function () {
+        Array.prototype.slice.call(sweepGrid.children).forEach(function (c, j) { c.classList.toggle("active", j === idx); });
+        if (sweepVideo && sweepVideo.duration) {
+          sweepVideo.currentTime = segStarts[idx] * sweepVideo.duration;
+          var p = sweepVideo.play(); if (p && p.catch) p.catch(function () {});
+        }
+      });
+      sweepGrid.appendChild(btn);
+    });
+  }
+
+  /* Section 06: MuJoCo Hand-Built Twins (Rigid End Stop, Native Theme-Matched 2x2 Grid + Table 7 Chart/Table) */
+  var simApp = document.getElementById("simApp");
+  if (!simApp || !DATA || !DATA.sim) return;
+
+  var TWINS = [
+    { key: "drawer", label: "Empty Drawer", short: "Empty drawer" },
+    { key: "drawer_with_contents", label: "Drawer + 3.4 kg", short: "Drawer + 3.4 kg" },
+    { key: "drawer_with_35kg_block", label: "Drawer + 35 kg Block", short: "Drawer + 35 kg" },
+    { key: "oven_door", label: "Oven Door", short: "Oven door" }
+  ];
+  var CONDS = [
+    { key: "profile", title: "Force profile", color: "#257de0", ours: true },
+    { key: "const_peak", title: "Constant (peak force)", color: "#ec4647", ours: false },
+    { key: "const_mean", title: "Constant (profile mean)", color: "#f47230", ours: false },
+    { key: "shuffled", title: "Shuffled profile", color: "#6a4ce2", ours: false }
+  ];
+
+  var quadGrid = document.getElementById("simQuadGrid");
+  var simSvg = document.getElementById("simImpactSvg");
+  var simSvgWrap = document.getElementById("simImpactSvgWrap");
+  var simLegend = document.getElementById("simImpactLegend");
+  var simTableWrap = document.getElementById("simImpactTableWrap");
+  var simTip = document.getElementById("simImpactTip");
+  var simQuestion = document.getElementById("simImpactQuestion");
+
+  var st = { twinIdx: 1, k: "300", view: "chart" }; /* Default: Drawer + 3.4 kg at K = 300 N/m */
+  var VER = "?v=20261209k";
+  var vids = [], statsEls = [];
+
+  /* Build the 4 native frosted quadrant cards once */
+  CONDS.forEach(function (c, idx) {
+    var card = document.createElement("div");
+    card.className = "sim-quad-card" + (c.ours ? " ours" : "");
+    var head = document.createElement("div");
+    head.className = "sim-quad-head";
+    head.innerHTML = '<span class="sim-quad-title"><i style="background:' + c.color + '"></i>' + c.title + '</span>';
+    var stat = document.createElement("span");
+    stat.className = "sim-quad-stat";
+    head.appendChild(stat);
+
+    var vid = document.createElement("video");
+    vid.className = "sim-quad-video";
+    vid.muted = true; vid.loop = true; vid.playsInline = true; vid.autoplay = true;
+    vid.preload = "metadata"; vid.width = 600; vid.height = 424;
+    vid.setAttribute("aria-label", c.title + " MuJoCo execution");
+
+    card.appendChild(head);
+    card.appendChild(vid);
+    quadGrid.appendChild(card);
+    vids.push(vid);
+    statsEls.push(stat);
+    if (idx === 0) {
+      /* Keep panels 1..3 frame-locked to master panel 0 */
+      vid.addEventListener("timeupdate", function () {
+        var t0 = vid.currentTime;
+        for (var j = 1; j < vids.length; j++) {
+          if (vids[j].readyState >= 2 && Math.abs(vids[j].currentTime - t0) > 0.08) {
+            vids[j].currentTime = t0;
+          }
+        }
+      });
     }
-    if (play) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else { video.pause(); }
-  }
-  function update() {
-    track.style.transform = "translateX(" + (-100 * state.index) + "%)";
-    slides.forEach(function (slide, i) { slide.setAttribute("aria-hidden", i === state.index ? "false" : "true"); load(slide, i === state.index); });
-    tabs.forEach(function (b, i) { b.setAttribute("aria-selected", i === state.index ? "true" : "false"); });
-    kButtons.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-k") === state.k ? "true" : "false"); });
-    endButtons.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-end") === state.end ? "true" : "false"); });
-  }
-  function go(i) { state.index = (i + slides.length) % slides.length; update(); }
+  });
 
-  root.classList.add("is-ready");
-  root.querySelector(".sim-prev").addEventListener("click", function () { go(state.index - 1); });
-  root.querySelector(".sim-next").addEventListener("click", function () { go(state.index + 1); });
-  tabs.forEach(function (b) { b.addEventListener("click", function () { go(parseInt(b.getAttribute("data-go"), 10)); }); });
-  kButtons.forEach(function (b) { b.addEventListener("click", function () { state.k = b.getAttribute("data-k"); update(); }); });
-  endButtons.forEach(function (b) { b.addEventListener("click", function () { state.end = b.getAttribute("data-end"); update(); }); });
-  root.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowLeft") { go(state.index - 1); e.preventDefault(); }
-    if (e.key === "ArrowRight") { go(state.index + 1); e.preventDefault(); }
+  function formatStatBadge(d, condKey) {
+    if (!d || d.reach === "no") {
+      return '<span class="chk no" aria-label="Did not reach end">&#10007;</span><span>Did not reach end</span>';
+    }
+    var reachBadge = condKey === "shuffled"
+      ? '<span class="chk yes" title="5/5 shuffled draws reached end">5/5</span>'
+      : '<span class="chk yes" aria-label="Reached end">&#10003;</span>';
+    var ke = d.ke_j === null ? 0 : d.ke_j;
+    var stopN = d.peak_stop_n ? Math.round(d.peak_stop_n) : 0;
+    if (ke < 0.0005 && stopN === 0) {
+      return reachBadge + '<span>0.000 J &middot; no stop impact</span>';
+    }
+    return reachBadge + '<span>' + ke.toFixed(ke < 0.1 ? 3 : 2) + ' J' + (stopN > 0 ? ' &middot; ' + stopN + ' N stop' : '') + '</span>';
+  }
+
+  function hBarPath(x0, y, bw, bh, rad) {
+    var w = Math.max(2, bw), r = Math.min(rad, w * 0.5);
+    return "M" + x0.toFixed(1) + "," + y.toFixed(1) +
+      " H" + (x0 + w - r).toFixed(1) +
+      " Q" + (x0 + w).toFixed(1) + "," + y.toFixed(1) + " " + (x0 + w).toFixed(1) + "," + (y + r).toFixed(1) +
+      " V" + (y + bh - r).toFixed(1) +
+      " Q" + (x0 + w).toFixed(1) + "," + (y + bh).toFixed(1) + " " + (x0 + w - r).toFixed(1) + "," + (y + bh).toFixed(1) +
+      " H" + x0.toFixed(1) + " Z";
+  }
+
+  function renderImpactSummary() {
+    if (!simSvg) return;
+    if (simQuestion) {
+      var contrast = st.k === "300"
+        ? "whereas constant peak, constant mean, and shuffled pulls all strike the stop."
+        : "whereas constant peak pull slams into the stop and constant mean pull stalls.";
+      simQuestion.innerHTML = '<strong>Why a force profile instead of a constant force pull? (<span class="math"><i>K</i> = ' + st.k + '</span> N/m):</strong> The force profile opens empty, 3.4 kg, and 35 kg drawers with <strong>0.000 J</strong> end-stop impact, ' + contrast;
+    }
+    if (simLegend) {
+      simLegend.innerHTML = CONDS.map(function (c) {
+        return '<span><i style="background:' + c.color + '"></i><span>' + c.title + '</span></span>';
+      }).join("");
+    }
+
+    var W = 760, H = 178, lw = 152, colStep = (W - lw - 12) / 4, bmw = colStep - 44;
+    var maxE = st.k === "100" ? 1.55 : 0.58;
+    var out = [];
+
+    TWINS.forEach(function (tw, ci) {
+      var x0 = lw + ci * colStep;
+      var activeTwin = ci === st.twinIdx;
+      out.push('<text x="' + x0.toFixed(1) + '" y="14" fill="' + (activeTwin ? 'var(--accent)' : 'var(--ink-3)') + '" font-size="10.2" font-weight="' + (activeTwin ? '700' : '600') + '" font-family="JetBrains Mono,monospace">' + tw.short + ' ↓</text>');
+      [0, 0.5, 1.0].forEach(function (f) {
+        var gx = x0 + f * bmw;
+        out.push('<line x1="' + gx.toFixed(1) + '" y1="22" x2="' + gx.toFixed(1) + '" y2="' + (H - 10) + '" stroke="var(--chart-grid)" stroke-width="1"/>');
+      });
+    });
+
+    CONDS.forEach(function (c, ri) {
+      var y = 28 + ri * 35;
+      out.push('<text x="' + (lw - 10) + '" y="' + (y + 13.5) + '" text-anchor="end" fill="' + (c.ours ? 'var(--ink)' : 'var(--ink-2)') + '" font-weight="' + (c.ours ? '650' : '400') + '" font-size="11.4" font-family="InterVar,sans-serif">' + c.title + '</text>');
+      TWINS.forEach(function (tw, ci) {
+        var x0 = lw + ci * colStep;
+        var rec = (DATA.sim[tw.key + "__stop__K" + st.k] || {})[c.key];
+        if (!rec || rec.reach === "no") {
+          out.push('<text x="' + (x0 + 4).toFixed(1) + '" y="' + (y + 13.5) + '" fill="var(--s-red)" font-size="10.5" font-weight="600" font-family="JetBrains Mono,monospace">&#10007; stalled</text>');
+        } else {
+          var ke = rec.ke_j || 0;
+          var bw = Math.max(2.5, (ke / maxE) * bmw);
+          var lbl = ke < 0.095 ? ke.toFixed(3) + " J" : ke.toFixed(2) + " J";
+          var stopN = rec.peak_stop_n ? Math.round(rec.peak_stop_n) : 0;
+          out.push('<path data-stip="' + tw.label + ' · ' + c.title + ' — Impact E: ' + ke.toFixed(3) + ' J' + (stopN ? ' · Peak stop force: ' + stopN + ' N' : ' · No stop contact') + '" d="' + hBarPath(x0, y, bw, 18, 4) + '" fill="' + c.color + '" style="cursor:pointer"/>');
+          out.push('<text x="' + (x0 + bw + 5).toFixed(1) + '" y="' + (y + 13.5) + '" fill="var(--ink)" font-size="10.3" font-weight="' + (c.ours ? '650' : '400') + '" font-family="JetBrains Mono,monospace">' + lbl + '</text>');
+        }
+      });
+    });
+
+    simSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    simSvg.innerHTML = out.join("");
+    simSvg.querySelectorAll("[data-stip]").forEach(function (el) {
+      el.addEventListener("pointerenter", function (e) {
+        if (!simTip) return;
+        simTip.textContent = el.getAttribute("data-stip");
+        var rect = simSvg.getBoundingClientRect();
+        simTip.style.left = Math.min(rect.width - 220, Math.max(8, e.clientX - rect.left + 10)) + "px";
+        simTip.style.top = Math.max(6, e.clientY - rect.top - 36) + "px";
+        simTip.classList.add("on");
+      });
+      el.addEventListener("pointerleave", function () { if (simTip) simTip.classList.remove("on"); });
+    });
+
+    if (simTableWrap) {
+      var rowsHtml = CONDS.map(function (c) {
+        var cells = TWINS.map(function (tw) {
+          var rec = (DATA.sim[tw.key + "__stop__K" + st.k] || {})[c.key];
+          if (!rec || rec.reach === "no") {
+            return '<td class="c"><span class="chk no">&#10007;</span></td><td>&ndash;</td>';
+          }
+          var endB = c.key === "shuffled" ? '<span class="chk yes">5/5</span>' : '<span class="chk yes">&#10003;</span>';
+          var ke = rec.ke_j || 0;
+          var keStr = ke < 0.095 ? ke.toFixed(3) : ke.toFixed(2);
+          return '<td class="c">' + endB + '</td><td>' + (c.ours ? '<b>' + keStr + '</b>' : keStr) + '</td>';
+        }).join("");
+        return '<tr class="' + (c.ours ? 'ours' : '') + '"><th>' + c.title + '</th>' + cells + '</tr>';
+      }).join("");
+
+      simTableWrap.innerHTML =
+        '<table class="data-table"><caption>Hand-built MuJoCo twins at <span class="math"><i>K</i> = ' + st.k + '</span> N/m (End: travel completed; <span class="math"><i>E</i></span>: kinetic energy in J at rigid end stop &darr;)</caption>' +
+        '<thead><tr><th>Feed-forward signal</th><th class="c">Empty End</th><th>Empty E (J)</th><th class="c">+3.4 kg End</th><th>+3.4 kg E (J)</th><th class="c">+35 kg End</th><th>+35 kg E (J)</th><th class="c">Oven End</th><th>Oven E (J)</th></tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody></table>';
+    }
+  }
+
+  function updateSim() {
+    var tw = TWINS[st.twinIdx];
+    var recMap = DATA.sim[tw.key + "__stop__K" + st.k] || {};
+    simApp.querySelectorAll("[data-sim-twin]").forEach(function (b, i) {
+      b.setAttribute("aria-selected", i === st.twinIdx ? "true" : "false");
+    });
+    simApp.querySelectorAll("[data-sim-k]").forEach(function (b) {
+      b.setAttribute("aria-selected", b.getAttribute("data-sim-k") === st.k ? "true" : "false");
+    });
+
+    CONDS.forEach(function (c, i) {
+      statsEls[i].innerHTML = formatStatBadge(recMap[c.key], c.key);
+      var base = "videos/sim_panels/" + tw.key + "_K" + st.k + "_" + c.key;
+      if (vids[i].getAttribute("data-base") !== base) {
+        vids[i].setAttribute("data-base", base);
+        vids[i].poster = base + ".jpg" + VER;
+        vids[i].src = base + ".mp4" + VER;
+        vids[i].load();
+      }
+      var p = vids[i].play(); if (p && p.catch) p.catch(function () {});
+    });
+
+    renderImpactSummary();
+  }
+
+  simApp.querySelectorAll("[data-sim-twin]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      st.twinIdx = parseInt(b.getAttribute("data-sim-twin"), 10);
+      updateSim();
+    });
   });
-  var x0 = null;
-  track.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener("touchend", function (e) {
-    if (x0 === null) return;
-    var dx = e.changedTouches[0].clientX - x0; x0 = null;
-    if (Math.abs(dx) > 40) go(state.index + (dx < 0 ? 1 : -1));
+  simApp.querySelectorAll("[data-sim-k]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      st.k = b.getAttribute("data-sim-k");
+      updateSim();
+    });
   });
-  update();
+  simApp.querySelectorAll("[data-sim-view]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      st.view = b.getAttribute("data-sim-view");
+      simApp.querySelectorAll("[data-sim-view]").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      if (simSvgWrap) simSvgWrap.hidden = (st.view !== "chart");
+      if (simLegend) simLegend.hidden = (st.view !== "chart");
+      if (simTableWrap) simTableWrap.hidden = (st.view !== "table");
+    });
+  });
+
+  updateSim();
 })();

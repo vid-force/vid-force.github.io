@@ -5,176 +5,733 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="VidForce predicts an interaction trajectory and force profile from third-person RGB video. Anonymous research supplement.">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="color-scheme" content="light">
+  <meta name="description" content="VidForce predicts a 3D contact trajectory and temporal force profile from a third-person RGB video of a human interaction. Anonymous research supplement.">
+  <meta name="theme-color" content="#081116">
   <title>VidForce: Predicting Force-Aware Articulation by Observing Humans</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="static/css/site.css?v=20261119b">
-  <script src="static/js/carousel.js?v=20261110e" defer></script>
+  <link rel="preload" href="static/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="static/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="static/assets/vidforce-mark.svg?v=20261209p" type="image/svg+xml">
+  <link rel="stylesheet" href="static/css/site.css?v=20261209p">
+  <link rel="stylesheet" href="static/css/layout.css?v=20261209i">
+  <link rel="stylesheet" href="static/css/interactive.css?v=20261209k">
 </head>
 <body>
+<div class="continuation-background" aria-hidden="true">
+  <img class="retained-final-scene" src="videos/spot_oven.jpg" alt="" width="1280" height="720">
+</div>
+
 <a class="skip-link" href="#main-content">Skip to content</a>
-<main id="main-content">
-  <section class="hero" id="overview">
-    <div class="hero-body">
-      <div class="container is-max-desktop has-text-centered">
-        <h1 class="publication-title"><span class="method-name">VidForce:</span> Predicting Force-Aware Articulation by Observing Humans</h1>
-        <p class="publication-venue">Anonymous submission to ICLR 2027</p>
-        <p class="publication-authors">Anonymous authors</p>
-        <div class="publication-links" aria-label="Research materials">
-          <span class="resource-link" aria-disabled="true">Paper <small>coming soon</small></span>
-          <span class="resource-link" aria-disabled="true">Code <small>coming soon</small></span>
-          <a class="resource-link" href="#video">Video</a>
+
+<header class="topbar" aria-label="Sticky section navigation">
+  <div class="topbar-inner">
+    <a class="brand" href="#intro">
+      <img src="static/assets/vidforce-mark.svg?v=20261209p" alt="" width="24" height="24">
+      <span class="wm-text"><span class="wm-vid">Vid</span><span class="wm-force">Force</span></span>
+    </a>
+    <nav class="top-nav" aria-label="On this page">
+      <a href="#showcase">3D Oven</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#video">Video</a>
+      <a href="#method">Method</a>
+      <a href="#explorer">3D Explorer</a>
+      <a href="#baselines">Results</a>
+      <a href="#real-world">Wild</a>
+      <a href="#robot">Robot</a>
+      <a href="#simulation">Simulation</a>
+    </nav>
+    <button class="theme-btn" type="button" data-theme-toggle>Light</button>
+  </div>
+  <div class="topbar-progress" aria-hidden="true"><span></span></div>
+</header>
+
+<!-- Full-Viewport Opening Spot Teaser Video (Clean Unplotted Clips One After Another) -->
+<section class="cinematic-intro" id="intro" aria-label="VidForce opening Spot robot demonstration">
+  <video id="introSpotVideo" class="intro-video" autoplay muted loop playsinline preload="auto" poster="videos/spot_oven.jpg" aria-label="Clean Spot robot trials playing sequentially: VidForce oven opening, VidForce drawer pull, and constant 20 N, 50 N, and 60 N pulls">
+    <source src="videos/spot_intro_clean.mp4?v=20261208d" type="video/mp4">
+  </video>
+  <div class="intro-shade" aria-hidden="true"></div>
+
+  <div class="intro-masthead">
+    <a class="intro-wordmark" href="#intro">
+      <img src="static/assets/vidforce-mark.svg?v=20261209p" alt="" width="28" height="28">
+      <span class="wm-text"><span class="wm-vid">Vid</span><span class="wm-force">Force</span></span>
+    </a>
+    <div class="intro-mast-actions">
+      <button class="glass-pill" type="button" data-theme-toggle>Light</button>
+    </div>
+  </div>
+
+  <div class="intro-mid">
+    <div class="intro-hero-block">
+      <h1>
+        <span class="title-main">VidForce</span>
+        <span class="title-sub">Predicting Force-Aware Articulation by Observing Humans</span>
+      </h1>
+      <p class="intro-authors">Anonymous authors</p>
+      <p class="intro-affil-text"><span>Anonymous submission to ICLR 2027</span></p>
+      <div class="intro-btn-group" aria-label="Research resources">
+        <div class="intro-btns">
+          <span class="glass-pill muted" aria-disabled="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2h5.2L13 5.3V14H4.5z"/><path d="M9.5 2v3.5H13M6.8 8h3.8M6.8 10.6h3.8"/></svg>
+            Paper <small>coming soon</small>
+          </span>
+          <span class="glass-pill muted" aria-disabled="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5"/><path d="M10.5 4.5 14 8l-3.5 3.5"/></svg>
+            Code <small>coming soon</small>
+          </span>
+          <a class="glass-pill" href="#video" aria-label="Jump to 30-second overview video">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.6" y="3.2" width="12.8" height="9.6" rx="2.6"/><path d="M6.5 5.8v4.4L10.5 8z" fill="currentColor" stroke="none"/></svg>
+            Video (30s)
+          </a>
         </div>
       </div>
     </div>
-  </section>
-  <section class="section teaser">
-    <div class="container is-max-desktop">
-      <figure>
-        <a href="figures/qualitative_main.png" aria-label="Open teaser figure at full resolution"><picture><source srcset="figures/qualitative_main.webp" type="image/webp"><img src="figures/qualitative_main.png" width="2000" height="1308" alt="Refrigerator opening by a person, cupboard closing and drawer opening by the gripper: predicted trajectories of VidForce and four baselines over the frames with their ATE, and predicted force profiles against the measured or paired reference on one shared force scale." fetchpriority="high"></picture></a>
-        <figcaption>VidForce predicts a <strong>3D trajectory and force profile</strong> from a human interaction video.</figcaption>
-      </figure>
+  </div>
+
+  <div class="intro-lower">
+    <nav class="intro-toc" aria-label="Table of contents">
+      <div class="intro-toc-head">Contents</div>
+      <ol class="intro-toc-list">
+        <li><a href="#showcase"><span class="toc-no">&rsaquo;</span><span>TL;DR</span></a></li>
+        <li><a href="#abstract"><span class="toc-no">&rsaquo;</span><span>Abstract</span></a></li>
+        <li><a href="#video"><span class="toc-no">&rsaquo;</span><span>Overview Video</span></a></li>
+        <li><a href="#method"><span class="toc-no">01</span><span>Method</span></a></li>
+        <li><a href="#explorer"><span class="toc-no">02</span><span>3D Evaluation</span></a></li>
+        <li><a href="#baselines"><span class="toc-no">03</span><span>Quantitative Evaluation</span></a></li>
+        <li><a href="#real-world"><span class="toc-no">04</span><span>Real-World Videos</span></a></li>
+        <li><a href="#robot"><span class="toc-no">05</span><span>Robot Deployment</span></a></li>
+        <li><a href="#simulation"><span class="toc-no">06</span><span>Physics Simulation</span></a></li>
+      </ol>
+    </nav>
+
+    <div class="intro-bottom">
+      <div class="intro-const-hud" id="introConstHud" aria-live="polite">
+        <span id="introConstVal">Constant 20 N</span>
+        <small class="limit-alert">Safety limit hit</small>
+      </div>
+      <div class="intro-bar-top">
+        <div class="intro-chapters" role="tablist" aria-label="Clean Spot trial sequence">
+          <button class="intro-ch-btn" type="button" role="tab" data-intro-t="0" aria-selected="true">VidForce &middot; Oven Opening</button>
+          <button class="intro-ch-btn" type="button" role="tab" data-intro-t="12.0" aria-selected="false">VidForce &middot; Drawer Pull</button>
+          <button class="intro-ch-btn const" type="button" role="tab" data-intro-t="24.0" aria-selected="false">Constant Force</button>
+        </div>
+        <a class="glass-pill" href="#showcase">Scroll to project &darr;</a>
+      </div>
+      <div class="intro-progress" aria-hidden="true"><span id="introProgBar"></span></div>
     </div>
-  </section>
-  <section class="section band" id="abstract">
-    <div class="container reading-width">
-      <h2 class="title is-3 has-text-centered">Abstract</h2>
-      <div class="abstract-copy compact"><p>People can anticipate how an object moves and the effort an interaction may require by watching others. How can embodied agents acquire this understanding from video? Force measurements provide direct sensory supervision, but require specialized equipment and remain limited in quantity. We introduce VidForce, which estimates an interaction trajectory together with a force profile from a third-person RGB video; 2D contact clicks and textual object–action prompts are optional. Our approach makes limited instrumented measurements useful for interpreting human interactions through learned physical prototypes as a prior. The prototypes share learned force levels and temporal profiles across interactions of comparable effort, with visual and semantic cues determining their contribution to each observation. Geometric and vision–language features adapt this prior to the observed interaction, while a joint conditional flow refines an initial tracked trajectory together with the force profile. Paired human and instrumented-gripper recordings provide measured force references for supervising human video, and a separately trained torque model demonstrates that the formulation extends to other sensory quantities. We evaluate trajectory recovery and force estimation through baseline comparisons and controlled ablations on held-out interactions from the Hoi! dataset. On this evaluation subset, VidForce achieves 6.6 cm ATE, peak-force MAE and RMSE of 4.81 N and 5.92 N, respectively, and force-profile RMSE of 5.52 N. On real-world videos, VidForce infers motion and force reliably and consistently despite the variability in human execution. We further deploy VidForce on a Spot robot, where trajectories and force profiles estimated from human demonstrations drive real-world articulated-object manipulation, and report success rates across repeated trials.</p></div>
-    </div>
-  </section>
-  <section class="section" id="method">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Method</h2>
-      <figure><a href="figures/architecture.png" aria-label="Open method diagram at full resolution"><img src="figures/architecture.png" width="1971" height="597" loading="lazy" alt="Frozen video encoders feed a fusion transformer, a learned force-prototype prior, and joint conditional flow to predict 3D trajectory and force profile."></a><figcaption>Learned force prototypes provide a prior; a joint flow refines motion and force together.</figcaption></figure>
-    </div>
-  </section>
-  <section class="section band" id="results">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Comparison with Baselines</h2>
-      <p class="section-intro"><strong>6.6 cm</strong> trajectory ATE · <strong>4.81 N</strong> peak-force MAE · <strong>5.52 N</strong> profile RMSE on held-out Hoi! interactions.</p>
-      <div class="results-grid wide"><div class="table-container"><table class="table overview compact"><caption>Baselines at a glance</caption><thead><tr><th scope="col">Method</th><th scope="col">Approach</th><th scope="col">Input (view)</th><th scope="col">Traj.</th><th scope="col">Peak</th><th scope="col">Profile</th></tr></thead><tbody>
-          <tr><th scope="row">D4RT initialization</th><td>contact-seeded tracks</td><td>clip, contact (T)</td><td>✓</td><td>–</td><td>–</td></tr>
-          <tr><th scope="row">CoTracker3 + DA3</th><td>tracked contact pixel</td><td>clip, contact (T)</td><td>✓</td><td>–</td><td>–</td></tr>
-          <tr><th scope="row">Articulate-Anything</th><td>Gemini-built asset</td><td>5 frames, contact (T)</td><td>✓</td><td>–</td><td>–</td></tr>
-          <tr><th scope="row">EgoInfinity</th><td>hand reconstruction</td><td>clip, contact (T, human)</td><td>✓</td><td>–</td><td>–</td></tr>
-          <tr class="sep"><th scope="row">GPT-5.5</th><td>prompted peak estimate</td><td>8 frames, text (T)</td><td>–</td><td>✓</td><td>–</td></tr>
-          <tr><th scope="row">ForceSight, zero-shot</th><td>force goal</td><td>RGB-D frame, text (G, T)</td><td>–</td><td>✓</td><td>–</td></tr>
-          <tr><th scope="row">ForceSight, adapted</th><td>per-frame force</td><td>RGB-D frame, text (G, T)</td><td>–</td><td>✓</td><td>✓</td></tr>
-          <tr class="ours sep"><th scope="row">VidForce</th><td>prior + joint flow</td><td>clip, contact, text (T)</td><td>✓</td><td>✓</td><td>✓</td></tr>
-        </tbody></table></div>
-      <p class="fine-print">T third-person, G gripper-mounted camera. Contact point and prompt are optional for VidForce.</p></div>
-      <h3 class="subtitle">Trajectory recovery</h3>
-      <div class="results-grid"><div class="table-container"><table class="table is-fullwidth"><caption>ATE (cm), median over sequences</caption><thead><tr><th scope="col">Method</th><th scope="col">All (99)</th><th scope="col">Human (51)</th></tr></thead><tbody>
-          <tr><th scope="row">D4RT initialization</th><td>11.8</td><td>11.1</td></tr>
-          <tr><th scope="row">CoTracker3 + depth</th><td>13.3</td><td>14.2</td></tr>
-          <tr><th scope="row">Articulate-Anything (adapted)</th><td>17.5</td><td>17.3</td></tr>
-          <tr><th scope="row">EgoInfinity (adapted)</th><td>—</td><td>15.1</td></tr>
-          <tr class="ours"><th scope="row">VidForce</th><td>6.6 ± 0.4</td><td>7.9 ± 0.8</td></tr>
-        </tbody></table></div></div>
-      <figure>
-        <a href="figures/trajectory_baselines.png" aria-label="Open the trajectory baseline comparison at full resolution"><picture><source srcset="figures/trajectory_baselines.webp" type="image/webp"><img src="figures/trajectory_baselines.png" width="2149" height="1487" loading="lazy" alt="Human and gripper sequence of the same kitchen drawer: trajectories of VidForce and four baselines overlaid on the frame and in a top view, VidForce force profiles against the reference, and an ATE table."></picture></a>
-        <figcaption><strong>Same drawer, person and gripper, one camera.</strong> All methods start from the manual click <svg class="sym" viewBox="0 0 20 20" role="img" aria-label="red diamond"><path d="M10 1.5 18.5 10 10 18.5 1.5 10z" fill="#e8412c" stroke="#a8301f" stroke-width="1"/></svg>; the table lists ATE in cm.</figcaption>
-      </figure>
-      <h3 class="subtitle">Force estimation</h3>
-      <div class="results-grid"><div class="table-container"><table class="table is-fullwidth"><caption>Peak-force error (N) on the 48 instrumented recordings</caption><thead><tr><th scope="col">Method</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr></thead><tbody>
-          <tr><th scope="row">GPT-5.5, video</th><td>6.85</td><td>11.88</td></tr>
-          <tr><th scope="row">ForceSight (adapted, third-person)</th><td>10.30 ± 0.75</td><td>16.60 ± 0.92</td></tr>
-          <tr><th scope="row">GPT-5.5, video + text</th><td>6.98</td><td>11.43</td></tr>
-          <tr class="ours"><th scope="row">VidForce</th><td>4.81 ± 0.38</td><td>5.92 ± 0.42</td></tr>
-        </tbody></table></div></div>
-      <figure>
-        <a href="figures/forcesight_compact.png" aria-label="Open the ForceSight comparison at full resolution"><picture><source srcset="figures/forcesight_compact.webp" type="image/webp"><img src="figures/forcesight_compact.png" width="2200" height="1376" loading="lazy" alt="Drawer closing and oven door opening: zero-shot ForceSight outputs on the third-person and gripper-mounted views, and force profiles of VidForce and adapted ForceSight against the measured force."></picture></a>
-        <figcaption><strong>Drawer closing and oven door opening.</strong> Left: a fingertip-force baseline run zero-shot, with its fingertip <svg class="sym" viewBox="0 0 20 20" role="img" aria-label="green dot"><circle cx="10" cy="10" r="6.5" fill="#00ff55" stroke="#555" stroke-width="1.2"/></svg>, applied-force goal <svg class="sym sym-wide" viewBox="0 0 32 20" role="img" aria-label="yellow arrow"><path d="M3 10H21" stroke="#555" stroke-width="5.5" stroke-linecap="round"/><path d="M3 10H21" stroke="#ffee00" stroke-width="3" stroke-linecap="round"/><path d="M20 3.5l9 6.5-9 6.5z" fill="#ffee00" stroke="#555" stroke-width="1.2" stroke-linejoin="round"/></svg>, grip goals <svg class="sym sym-wide" viewBox="0 0 32 20" role="img" aria-label="two green arrows pointing inward"><path d="M2 10h8M30 10h-8" stroke="#555" stroke-width="5.5" stroke-linecap="round"/><path d="M2 10h8M30 10h-8" stroke="#00ff55" stroke-width="3" stroke-linecap="round"/><path d="M9 4.5l6.5 5.5L9 15.5z" fill="#00ff55" stroke="#555" stroke-width="1.2" stroke-linejoin="round"/><path d="M23 4.5 16.5 10 23 15.5z" fill="#00ff55" stroke="#555" stroke-width="1.2" stroke-linejoin="round"/></svg> and object window <svg class="sym sym-wide" viewBox="0 0 32 20" role="img" aria-label="dashed box"><rect x="2" y="3" width="28" height="14" fill="none" stroke="#666" stroke-width="1.8" stroke-dasharray="4 2.5"/></svg>. Right: force profiles against the measured force.</figcaption>
-      </figure>
-      <p class="fine-print">± is the standard deviation over three training seeds; ATE aligns the initial point only. Selected rows from the paper.</p>
-    </div>
-  </section>
-  <section class="section" id="qualitative">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Qualitative Results</h2>
-      <p class="section-intro">Held-out Hoi! interactions, each performed by a person and by the instrumented gripper.</p>
-      <figure>
-        <a href="figures/eval_gallery.png" aria-label="Open the evaluation gallery at full resolution"><picture><source srcset="figures/eval_gallery.webp" type="image/webp"><img src="figures/eval_gallery.png" width="2200" height="1868" loading="lazy" alt="Four paired interactions, human on top and gripper below: drawer opening, cupboard door closing, refrigerator door closing and oven door opening, each with trajectory overlays and predicted force profiles against the reference."></picture></a>
-        <figcaption><strong>Human (top) and gripper (bottom).</strong> Overlays report ATE; force plots show the prediction against the measured force or the paired gripper reference.</figcaption>
-      </figure>
-    </div>
-  </section>
-  <section class="section band" id="real-world">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Real-World Videos</h2>
-      <p class="section-intro">Seven phone videos, six kitchen objects, 46 interactions.</p>
-      <figure class="video-figure" id="video">
-        <video controls autoplay muted loop playsinline preload="metadata" poster="videos/oven_vidforce.jpg" width="1800" height="720" aria-label="Six oven-door interactions from one recording with the predicted trajectory and force profile shown in sync, followed by two marked failure cases; contact proposed by the model">
-          <source src="videos/oven_vidforce.mp4" type="video/mp4">
-        </video>
-        <figcaption><strong>Oven door, six interactions in one recording.</strong> Predicted trajectory and force on the video (self-click <svg class="sym" viewBox="0 0 20 20" role="img" aria-label="red plus sign"><path d="M10 3v14M3 10h14" stroke="#e8412c" stroke-width="3.4" stroke-linecap="round"/></svg>) next to the predicted force profile, in sync. Two marked failure cases follow.</figcaption>
-      </figure>
-      <figure>
-        <a href="figures/wild_gallery.png" aria-label="Open the real-world gallery at full resolution"><picture><source srcset="figures/wild_gallery.webp" type="image/webp"><img src="figures/wild_gallery.png" width="2200" height="967" loading="lazy" alt="Dishwasher door and drawer, each opened and closed, with predicted trajectories overlaid on the frames and predicted force profiles below."></picture></a>
-        <figcaption><strong>Dishwasher door and drawer, opened and closed.</strong> <svg class="sym" viewBox="0 0 20 20" role="img" aria-label="red cross"><path d="M4 4 16 16M16 4 4 16" stroke="#e8412c" stroke-width="3.4" stroke-linecap="round"/></svg> marks the manual click.</figcaption>
-      </figure>
-      <details class="paper-details more">
-        <summary>More</summary>
-      <figure class="fig-compact">
-        <a href="figures/realworld_web.png" aria-label="Open the input-guidance and peak-force figure at full resolution"><picture><source srcset="figures/realworld_web.webp" type="image/webp"><img src="figures/realworld_web.png" width="1417" height="1285" loading="lazy" alt="Left: oven opening and closing with the predicted trajectories under four input combinations. Right: predicted peak forces per object and action with manual and automatic inputs, single episodes, misread prompts and luggage-scale readings."></picture></a>
-        <figcaption><strong>Inputs and predicted peaks.</strong> (a) Oven opening and closing under the four input combinations. (b) Predicted peaks per object and action with manual inputs (filled) and automatic inputs (open); ticks are episodes, crosses misread prompts, diamonds luggage-scale readings.</figcaption>
-      </figure>
-      </details>
-    </div>
-  </section>
-  <section class="section" id="robot">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Robot Deployment</h2>
-      <div class="robot-grid">
-        <figure class="video-pair">
-          <div class="video-grid">
-            <div class="video-tile"><video autoplay muted loop playsinline preload="metadata" poster="videos/spot_oven.jpg" width="1280" height="720" aria-label="Spot opening the oven door from a human demonstration"><source src="videos/spot_oven.mp4" type="video/mp4"></video><span class="tag">Oven door</span></div>
-            <div class="video-tile"><video autoplay muted loop playsinline preload="metadata" poster="videos/spot_drawer.jpg" width="1280" height="720" aria-label="Spot opening the drawer from a human demonstration"><source src="videos/spot_drawer.mp4" type="video/mp4"></video><span class="tag">Drawer</span></div>
+  </div>
+</section>
+
+<div class="wrap" id="top">
+  <main id="main-content" style="padding-top:38px">
+    <!-- Pre-Abstract Full-Width 3D DA3 Showcase + TL;DR -->
+    <section class="vsec first" id="showcase">
+      <p class="tldr"><b>TL;DR:</b> VidForce predicts a <b>metric 3D contact trajectory</b> and <b>temporal force profile</b> from a single third-person RGB video of a human interaction, transferring limited force measurements via learned physical prototypes and joint conditional flow to real-world videos and robot manipulation.</p>
+
+      <div class="stage3d-card">
+        <!-- Header: 2D RGB clip playing + telemetry + live force profile -->
+        <div class="stage3d-header">
+          <div class="clip2d-box">
+            <video id="hero2dVid" autoplay muted loop playsinline preload="auto" poster="videos/oven_2d_header.jpg?v=20261208h" width="640" height="360" aria-label="Raw 2D RGB input clip of a person opening and closing a real kitchen oven">
+              <source src="videos/oven_2d_header.mp4?v=20261208h" type="video/mp4">
+            </video>
+            <span class="hero-inset-tag">2D RGB Input Clip</span>
           </div>
-          <figcaption>Spot opens the oven door and the drawer from human demonstrations.</figcaption>
-        </figure>
-        <figure class="video-figure">
-          <video controls autoplay muted loop playsinline preload="metadata" poster="videos/spot_oven_forces.jpg?v=20261116" width="1280" height="720" aria-label="Spot at the oven door in six parts: with a constant force of 20 N the gripper twists on the handle and the door stays shut, with 40 N the gripper is stuck and the run is stopped at the safe limit, with 50 N the door opens and closes again, with 60 N it opens and the run is stopped at the safe limit; with the predicted force profile it opens and the force stays below the limit; in the last part the gripper misses the handle. A plot in the lower left shows the commanded and the measured force at the gripper as the run goes on">
-            <source src="videos/spot_oven_forces.mp4?v=20261116" type="video/mp4">
+          <div class="hdr-meta">
+            <span class="hdr-kicker"><i></i>Real-World Oven &middot; Continuous Open &amp; Close (Self-Click)</span>
+            <p class="hdr-title" id="heroHdrTitle">Open oven door &middot; Peak 45.4 N</p>
+            <p class="hdr-prompt" id="heroHdrPrompt">Prompt: "open the oven door"</p>
+            <div class="hdr-stats" id="heroHdrArc">3D arc 34.2 cm &middot; &Delta;Z -12.5 cm</div>
+          </div>
+          <div class="hdr-force-box" aria-hidden="true">
+            <div class="hfc-head"><span>Predicted Force f(t)</span><strong id="heroForceVal">37.4 N</strong></div>
+            <svg id="heroForceSvg"></svg>
+          </div>
+        </div>
+
+        <!-- Main: Full-Width Live WebGL2 4D DA3 3D Video -->
+        <div class="stage3d-main">
+          <canvas id="hero3dCanvas" aria-label="Interactive 3D video of the real-world oven interaction lifted with DA3 metric depth, showing the 3D contact trajectory and force vector. Drag to rotate in 3D."></canvas>
+          <canvas id="hero3dOverlay" aria-hidden="true"></canvas>
+          <video id="heroFallbackVid" class="hero-3d-fallback" autoplay muted loop playsinline preload="none" poster="videos/oven_3d_da3.jpg?v=20261208h" src="videos/oven_3d_da3.mp4?v=20261208h" hidden></video>
+          <div class="hero-3d-hud">
+            <span class="hud-badge"><i></i><span id="heroYawBadge">3D DA3 Depth &middot; drag to orbit</span></span>
+            <span class="hud-badge"><span style="color:var(--s-blue)">0 N</span>&nbsp;&rarr;&nbsp;<span style="color:var(--s-orange)">23 N</span>&nbsp;&rarr;&nbsp;<span style="color:var(--s-red)">45 N</span></span>
+          </div>
+        </div>
+
+        <!-- Footer controls -->
+        <div class="stage3d-footer">
+          <div class="segmented-tabs" role="tablist" aria-label="3D camera perspective">
+            <button type="button" role="tab" data-hero-cam="orbit" aria-selected="true">3D Stereo Orbit</button>
+            <button type="button" role="tab" data-hero-cam="right" aria-selected="false">Right 3D</button>
+            <button type="button" role="tab" data-hero-cam="left" aria-selected="false">Left 3D</button>
+            <button type="button" role="tab" data-hero-cam="front" aria-selected="false">Camera 0&deg;</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="chip-btn" type="button" data-hero-ep="0">Open Oven (45.4 N)</button>
+            <button class="chip-btn" type="button" data-hero-ep="1">Close Oven (31.8 N)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards g4">
+        <div class="card">
+          <span class="big-num">6.6 &plusmn; 0.4 cm</span>
+          <b>Trajectory ATE</b>
+          <span>Lowest across 99 Hoi! sequences (vs. 11.8 cm D4RT, 13.3 cm CoTracker3 + DA3).</span>
+        </div>
+        <div class="card">
+          <span class="big-num">4.81 &plusmn; 0.38 N</span>
+          <b>Peak-Force MAE</b>
+          <span>Outperforms GPT-5.5 (6.85 N) and adapted ForceSight (10.30 N) from 3rd-person video.</span>
+        </div>
+        <div class="card">
+          <span class="big-num">5.52 &plusmn; 0.25 N</span>
+          <b>Force-Profile RMSE</b>
+          <span>32-sample temporal profile; extends to wrist torque at 0.301 N m MAE.</span>
+        </div>
+        <div class="card">
+          <span class="big-num">7 / 10</span>
+          <b>Spot Oven Openings</b>
+          <span>From human video demos (vs. 0/10 constant 20 N, 0/10 without force); 9/10 on drawer.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstract -->
+    <section class="vsec" id="abstract">
+      <div class="eyebrow center">ABSTRACT</div>
+      <div class="abstract">
+        <p>People can anticipate how an object moves and the effort an interaction may require by watching others. How can embodied agents acquire this understanding from video? Force measurements provide direct sensory supervision, but require specialized equipment and remain limited in quantity. We introduce <strong>VidForce</strong>, which estimates an interaction trajectory together with a force profile from a third-person RGB video; 2D contact clicks and textual object–action prompts are optional. Our approach makes limited instrumented measurements useful for interpreting human interactions through learned physical prototypes as a prior. The prototypes share learned force levels and temporal profiles across interactions of comparable effort, with visual and semantic cues determining their contribution to each observation. Geometric and vision–language features adapt this prior to the observed interaction, while a joint conditional flow refines an initial tracked trajectory together with the force profile. Paired human and instrumented-gripper recordings provide measured force references for supervising human video, and a separately trained torque model demonstrates that the formulation extends to other sensory quantities. We evaluate trajectory recovery and force estimation through baseline comparisons and controlled ablations on held-out interactions from the Hoi! dataset. On this evaluation subset, VidForce achieves <strong>6.6 cm ATE</strong>, peak-force MAE and RMSE of <strong>4.81 N</strong> and <strong>5.92 N</strong>, respectively, and force-profile RMSE of <strong>5.52 N</strong>. On real-world videos, VidForce infers motion and force reliably and consistently despite the variability in human execution. We further deploy VidForce on a Spot robot, where trajectories and force profiles estimated from human demonstrations drive real-world articulated-object manipulation, and report success rates across repeated trials.</p>
+      </div>
+    </section>
+
+    <!-- 30-Second Overview Video (Below Abstract) -->
+    <section class="vsec" id="video" aria-label="30-second promotional overview video">
+      <div class="eyebrow center">OVERVIEW VIDEO &middot; 30 SECONDS</div>
+      <div class="fig-card" style="padding:14px">
+        <figure style="margin:0">
+          <video id="overviewVideo" controls autoplay muted loop playsinline preload="metadata" poster="videos/vidforce_30s.jpg?v=20261209u" data-src-night="videos/vidforce_30s.mp4?v=20261209u" data-src-day="videos/vidforce_30s_light.mp4?v=20261209u" data-poster-night="videos/vidforce_30s.jpg?v=20261209u" data-poster-day="videos/vidforce_30s_light.jpg?v=20261209u" width="1920" height="1080" style="width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);background:var(--bg)" aria-label="30-second VidForce overview: title, real-world oven open and close input-to-output demo with prompt, 3D DA3 human-video evaluations on Hoi! with trajectory and force baselines, Spot robot deployment comparing stacked constant forces against the predicted force profile with original gripper force plots, and a fanning-out 25-video 2D Hoi! trajectory montage">
+            <source src="videos/vidforce_30s.mp4?v=20261209u" type="video/mp4">
           </video>
-          <figcaption><strong>Oven door with a constant force.</strong> 20, 40, 50 and 60&nbsp;N, then the predicted force profile, with the commanded and measured force at the gripper. A trajectory error follows.</figcaption>
         </figure>
-        <div><p>Oven: <strong>7/10 with the force profile</strong>, 0/10 with a constant force, 0/10 without force. Drawer: 9/10 with the force profile, 9/10 with a constant force, 8/10 without force.</p>
-          <div class="table-container"><table class="table is-fullwidth spot"><caption>Successful openings / trials</caption><thead><tr><th scope="col">Object</th><th scope="col" class="c">Viewpoint</th><th scope="col" class="c">Load</th><th scope="col">Without force</th><th scope="col" colspan="2">Constant force</th><th scope="col">Force profile</th></tr></thead><tbody>
-          <tr><th scope="rowgroup" rowspan="2">Oven door</th><td class="c">1</td><td class="c">–</td><td>0/5 <small>4F, 1T</small></td><td class="c" rowspan="2">20 N</td><td>0/5 <small>4F, 1T</small></td><td>3/5 <small>1P, 1T</small></td></tr>
-          <tr><td class="c">2</td><td class="c">–</td><td>0/5 <small>4F, 1T</small></td><td>0/5 <small>4F, 1T</small></td><td>4/5 <small>1T</small></td></tr>
-          <tr><th scope="rowgroup" rowspan="2">Drawer</th><td class="c">1</td><td class="c">empty</td><td>5/5</td><td class="c" rowspan="2">8 N</td><td>5/5</td><td>5/5</td></tr>
-          <tr><td class="c">2</td><td class="c">~5 kg</td><td>3/5 <small>2T</small></td><td>4/5 <small>1T</small></td><td>4/5 <small>1T</small></td></tr>
-          </tbody></table></div><p class="fine-print">Five trials per viewpoint and condition. Failures: F force, T trajectory, P partial opening.</p>
+      </div>
+    </section>
+
+    <!-- 01 · Method -->
+    <section class="vsec" id="method">
+      <div class="eyebrow">01 &middot; METHOD</div>
+      <h2>Self-organized physical prototypes &amp; joint conditional flow</h2>
+      <p class="sec-lead">Frozen motion, depth, and vision-language encoders feed a fusion transformer that routes 10 learned physical prototypes and refines 3D motion and effort jointly via rectified flow.</p>
+
+      <div class="pipe-card" id="pipeline-sec">
+        <div class="pipe-steps" role="tablist" aria-label="Pipeline components">
+          <button class="pipe-step on" type="button" role="tab" aria-selected="true" data-pipe-step="0">
+            <span class="p-no">1</span><strong>RGB Clip &amp; Guidance</strong><span>32 frames; click &amp; prompt optional</span>
+          </button>
+          <button class="pipe-step" type="button" role="tab" aria-selected="false" data-pipe-step="1">
+            <span class="p-no">2</span><strong>Frozen Backbones</strong><span>D4RT tracks, DA3 depth, Qwen3-VL</span>
+          </button>
+          <button class="pipe-step" type="button" role="tab" aria-selected="false" data-pipe-step="2">
+            <span class="p-no">3</span><strong>Prototype Prior</strong><span><span class="math"><i>K</i> = 10</span> force levels &amp; shapes</span>
+          </button>
+          <button class="pipe-step" type="button" role="tab" aria-selected="false" data-pipe-step="3">
+            <span class="p-no">4</span><strong>Instance Adaptation</strong><span>Bounded peak &amp; profile shift</span>
+          </button>
+          <button class="pipe-step" type="button" role="tab" aria-selected="false" data-pipe-step="4">
+            <span class="p-no">5</span><strong>Joint Rectified Flow</strong><span>20 Euler steps in <span class="math">&#x211D;<sup>3<i>N</i>+1+<i>L</i></sup></span></span>
+          </button>
+        </div>
+        <div class="pipe-detail" id="pipeDetail">
+          <strong>01 &middot; RGB Clip &amp; Optional Guidance:</strong> Given an object-cropped video clip <span class="math"><i>V</i> &isin; &#x211D;<sup>32&times;<i>H</i>&times;<i>W</i>&times;3</sup></span>, VidForce predicts a camera-space contact trajectory <span class="math"><b>P</b> = (<b>p</b><sub><i>i</i></sub>)<sub><i>i</i>=1</sub><sup><i>N</i></sup></span> at <span class="math"><i>N</i> = 16</span> waypoints, a force profile <span class="math"><b>f</b> &isin; &#x211D;<sub>&ge;0</sub><sup><i>L</i></sup></span> over <span class="math"><i>L</i> = 32</span> normalized-time samples, and a peak estimate <span class="math"><i>F</i></span>. A 2D contact click and text prompt <span class="math"><i>q</i></span> are optional; Qwen3-VL proposes either automatically (self-click, self-prompt).
         </div>
       </div>
-    </div>
-  </section>
-  <section class="section band" id="simulation">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">Force Profile versus Constant Push</h2>
-      <p class="section-intro">MuJoCo simulation: the same controller, gains and force cap in every panel; only the feed-forward force differs.</p>
-      <div class="sim-carousel" data-sim-carousel data-start="1" data-end="hand" aria-roledescription="carousel" aria-label="Simulation videos">
-        <div class="sim-toolbar">
-          <div class="sim-group"><span class="sim-label" id="sim-k-label">Stiffness</span><div class="sim-toggle" role="group" aria-labelledby="sim-k-label"><button type="button" data-k="100" aria-pressed="true">100 N/m</button><button type="button" data-k="300" aria-pressed="false">300 N/m</button></div></div>
-          <div class="sim-toggle" role="group" aria-label="What the panel meets at the end of its travel"><button type="button" data-end="stop" aria-pressed="false">rigid stop at the end</button><button type="button" data-end="hand" aria-pressed="true">hand at the end</button></div>
-        </div>
-        <div class="sim-stage">
-          <div class="sim-viewport"><div class="sim-track">
-            <figure class="sim-slide" data-twin="drawer" aria-roledescription="slide" aria-label="1 of 4: Drawer"><video muted loop playsinline preload="metadata" poster="videos/sim/drawer_hand_in_gap_K100.jpg?v=20261110e" src="videos/sim/drawer_hand_in_gap_K100.mp4?v=20261110e" width="1280" height="1084" aria-label="Drawer: the same controller with four feed-forward forces, and the handle path"></video></figure>
-            <figure class="sim-slide" data-twin="drawer_with_contents" aria-roledescription="slide" aria-label="2 of 4: Drawer with contents"><video muted loop playsinline preload="metadata" poster="videos/sim/drawer_with_contents_hand_in_gap_K100.jpg?v=20261110e" src="videos/sim/drawer_with_contents_hand_in_gap_K100.mp4?v=20261110e" width="1280" height="1084" aria-label="Drawer with contents: the same controller with four feed-forward forces, and the handle path"></video></figure>
-            <figure class="sim-slide" data-twin="drawer_with_35kg_block" aria-roledescription="slide" aria-label="3 of 4: Drawer with a 35 kg block"><video muted loop playsinline preload="metadata" poster="videos/sim/drawer_with_35kg_block_hand_in_gap_K100.jpg?v=20261110e" src="videos/sim/drawer_with_35kg_block_hand_in_gap_K100.mp4?v=20261110e" width="1280" height="1084" aria-label="Drawer with a 35 kg block: the same controller with four feed-forward forces, and the handle path"></video></figure>
-            <figure class="sim-slide" data-twin="oven_door" aria-roledescription="slide" aria-label="4 of 4: Oven door"><video muted loop playsinline preload="metadata" poster="videos/sim/oven_door_hand_in_gap_K100.jpg?v=20261110e" src="videos/sim/oven_door_hand_in_gap_K100.mp4?v=20261110e" width="1280" height="1084" aria-label="Oven door: the same controller with four feed-forward forces, and the handle path"></video></figure>
-          </div></div>
-          <div class="sim-overlay"><button class="sim-nav sim-prev" type="button" aria-label="Previous object">&#8249;</button><button class="sim-nav sim-next" type="button" aria-label="Next object">&#8250;</button></div>
-        </div>
-        <div class="sim-tabs" role="tablist" aria-label="Choose an object"><button type="button" role="tab" data-go="0" aria-selected="false">Drawer</button><button type="button" role="tab" data-go="1" aria-selected="true">Drawer with contents</button><button type="button" role="tab" data-go="2" aria-selected="false">Drawer with a 35 kg block</button><button type="button" role="tab" data-go="3" aria-selected="false">Oven door</button></div>
+
+      <div class="fig-card">
+        <figure>
+          <a href="figures/architecture.png" data-lightbox="figures/architecture.png" aria-label="Open full-resolution method overview diagram">
+            <img src="figures/architecture.png" width="1971" height="597" loading="lazy" alt="Frozen D4RT, DA3, and Qwen3-VL encoders feed a fusion transformer, a learned force-prototype prior, and joint conditional flow to predict 3D trajectory and force profile.">
+          </a>
+          <figcaption><strong>VidForce overview.</strong> Learned force prototypes form a video-routed sensory prior; a DiT velocity field refines 3D waypoints, peak force, and temporal shape jointly. Click any figure to zoom.</figcaption>
+        </figure>
       </div>
+
+      <ul class="key-points">
+        <li><b>Effort-organized prototypes:</b> Ten prototypes self-organize around force levels (7.8 to 31.3 N) and temporal profiles rather than object names, matching category priors without test-time labels.</li>
+        <li><b>Joint motion-force refinement:</b> A rectified-flow transformer couples 16 3D waypoints with the 32-sample force curve, recovering motion even when the hand or gripper occludes contact.</li>
+        <li><b>Paired human-video transfer:</b> Paired human and instrumented-gripper recordings supervise bare-hand clips without force sensors at inference.</li>
+      </ul>
+
+      <div class="sub-block" id="prior-lab">
+        <h3><span>1.1</span>How do the physical prototypes work, and how much do they contribute?</h3>
+        <p class="sec-lead">Visual and language cues route each video across 10 shared force prototypes to initialize the prediction. Routing lowers peak MAE from <strong>8.99 N</strong> (global prior) to <strong>6.88 N</strong>, adaptation to <strong>4.84 N</strong>, and joint flow to <strong>4.81 N</strong>.</p>
+        <div class="lab-card">
+          <div class="lab-head">
+            <div class="segmented-tabs" role="tablist" aria-label="Prototype explorer mode">
+              <button type="button" role="tab" data-proto-mode="codebook" aria-selected="true">10 Learned Prototypes</button>
+              <button type="button" role="tab" data-proto-mode="stages" aria-selected="false">3-Stage Refinement</button>
+            </div>
+            <select id="protoEpSelect" class="chip-btn" aria-label="Select evaluation episode" hidden></select>
+          </div>
+          <div class="proto-grid">
+            <div class="proto-list" id="protoList" aria-label="Learned prototypes 1 to 10"></div>
+            <div class="proto-right">
+              <div class="viz-panel">
+                <div class="viz-legend" id="protoLegend"></div>
+                <div class="viz-svg-wrap">
+                  <svg id="protoSvg" role="img" aria-label="Temporal force profiles across 32 normalized-time samples"></svg>
+                  <div class="viz-tooltip" id="protoTip"></div>
+                </div>
+              </div>
+              <div class="proto-ep-card" id="protoEpCard" hidden>
+                <div class="proto-ep-meta">
+                  <span class="proto-ep-kicker" id="protoEpEmb">Instrumented gripper video</span>
+                  <strong id="protoEpTitle">Oven Door (Heavy Pull)</strong>
+                  <p id="protoEpPrompt">Prompt: "open the oven door"</p>
+                  <div class="proto-ep-peaks" id="protoEpPeaks"></div>
+                </div>
+                <div class="proto-ep-thumb">
+                  <img id="protoEpImg" src="figures/episodes/oven_heavy_gripper.webp" alt="Oven Door (Heavy Pull)" width="320" height="240" loading="lazy">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-block" id="ablations">
+        <h3><span>1.2</span>How data-efficient are the prototypes, and what do key design choices contribute?</h3>
+        <p class="sec-lead">Learned prototypes halve force-label requirements and outperform non-routed priors, joint conditional flow improves over split streams and regression, and the same formulation transfers directly to wrist torque.</p>
+        <div class="lab-card">
+          <div class="viz-controls">
+            <div class="segmented-tabs" role="tablist" aria-label="Ablation study">
+              <button type="button" role="tab" data-abl-tab="supervision" aria-selected="true">Data Efficiency</button>
+              <button type="button" role="tab" data-abl-tab="priors" aria-selected="false">Prior Organizations</button>
+              <button type="button" role="tab" data-abl-tab="heads" aria-selected="false">Flow &amp; Guidance</button>
+              <button type="button" role="tab" data-abl-tab="modality" aria-selected="false">Force &amp; Torque</button>
+            </div>
+            <div class="segmented-tabs" role="tablist" aria-label="Display format">
+              <button type="button" role="tab" data-abl-view="chart" aria-selected="true">Chart</button>
+              <button type="button" role="tab" data-abl-view="table" aria-selected="false">Table</button>
+            </div>
+          </div>
+          <div class="viz-panel">
+            <p class="abl-question" id="ablQuestion"></p>
+            <div class="viz-legend" id="ablLegend"></div>
+            <div class="viz-svg-wrap" id="ablSvgWrap">
+              <svg id="ablSvg" role="img" aria-label="Interactive ablation comparison chart"></svg>
+              <div class="viz-tooltip" id="ablTip"></div>
+            </div>
+            <div id="ablTableWrap" hidden></div>
+            <p class="abl-footnote" id="ablFootnote"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-block" id="deep-dive">
+        <h3><span>1.3</span>Where do prototypes help most, how does human transfer work, and how fast is inference?</h3>
+        <p class="sec-lead">Prototypes excel on heavy pulls and rare tail objects, saturate cleanly at <span class="math"><i>K</i> = 10</span> active slots, transfer gripper forces to bare-hand video, and add only <strong>0.07 s</strong> for the 20-step flow head.</p>
+        <div class="lab-card">
+          <div class="viz-controls">
+            <div class="segmented-tabs" role="tablist" aria-label="Extended analysis">
+              <button type="button" role="tab" data-deep-tab="regimes" aria-selected="true">Heavy &amp; Tail Objects</button>
+              <button type="button" role="tab" data-deep-tab="ksweep" aria-selected="false">Prototype Count (K)</button>
+              <button type="button" role="tab" data-deep-tab="transfer" aria-selected="false">Human Transfer &amp; Motion</button>
+              <button type="button" role="tab" data-deep-tab="runtime" aria-selected="false">Inference Runtime</button>
+            </div>
+            <div class="segmented-tabs" role="tablist" aria-label="Extended display format">
+              <button type="button" role="tab" data-deep-view="chart" aria-selected="true">Chart</button>
+              <button type="button" role="tab" data-deep-view="table" aria-selected="false">Table</button>
+            </div>
+          </div>
+          <div class="viz-panel">
+            <p class="abl-question" id="deepQuestion"></p>
+            <div class="viz-legend" id="deepLegend"></div>
+            <div class="viz-svg-wrap" id="deepSvgWrap">
+              <svg id="deepSvg" role="img" aria-label="Interactive extended method analysis chart"></svg>
+              <div class="viz-tooltip" id="deepTip"></div>
+            </div>
+            <div id="deepTableWrap" hidden></div>
+            <p class="abl-footnote" id="deepFootnote"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · Interactive 3D Evaluation (Vertical Stack) -->
+    <section class="vsec" id="explorer">
+      <div class="eyebrow">02 &middot; INTERACTIVE 3D EVALUATION</div>
+      <h2>Interactive 3D trajectory &amp; force evaluation</h2>
+      <p class="sec-lead">Compare VidForce against ground truth and baselines across 12 held-out human and gripper sequences, with 3D DA3 depth-lifted video and synchronized force profiles.</p>
+
+      <div id="explorerApp">
+        <div class="ep-carousel-head">
+          <span class="mono" id="exCountLabel">Sequence 1 / 12 &middot; Kitchen Drawer (Gripper)</span>
+          <div class="ep-step-btns">
+            <button class="chip-btn" type="button" id="exPrevEpBtn" aria-label="Previous evaluation sequence">&larr; Prev</button>
+            <button class="chip-btn" type="button" id="exNextEpBtn" aria-label="Next evaluation sequence">Next &rarr;</button>
+          </div>
+        </div>
+        <div class="ep-carousel-shell">
+          <button class="ep-nav-arrow" type="button" id="exStripLeft" aria-label="Scroll sequences left">&#8249;</button>
+          <div class="ep-strip" id="exEpStrip" role="tablist" aria-label="Evaluation sequences"></div>
+          <button class="ep-nav-arrow" type="button" id="exStripRight" aria-label="Scroll sequences right">&#8250;</button>
+        </div>
+
+        <div class="stage3d-card">
+          <!-- Header: 2D RGB Clip + Episode & Camera Controls -->
+          <div class="ex-header-vertical">
+            <div class="clip2d-box four-three">
+              <video id="ex2dVid" autoplay muted loop playsinline preload="metadata" poster="figures/episodes/kitchen_drawer_gripper.webp" width="640" height="480" aria-label="Raw 2D RGB input sequence clip"></video>
+              <span class="hero-inset-tag">2D RGB Input Clip</span>
+            </div>
+            <div class="hdr-meta" style="gap:10px">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px">
+                <strong class="hdr-title" id="exTitleBadge">Kitchen Drawer (Gripper) &middot; ATE 4.6 cm</strong>
+                <span class="mono" id="exPromptBadge" style="color:var(--ink-3)"></span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <div class="segmented-tabs" role="tablist" aria-label="3D camera view">
+                  <button type="button" role="tab" data-cam="orbit" aria-selected="true">3D Stereo Orbit</button>
+                  <button type="button" role="tab" data-cam="right" aria-selected="false">Right 3D</button>
+                  <button type="button" role="tab" data-cam="left" aria-selected="false">Left 3D</button>
+                  <button type="button" role="tab" data-cam="top" aria-selected="false">Elevated 3D</button>
+                  <button type="button" role="tab" data-cam="camera" aria-selected="false">Camera 0&deg;</button>
+                </div>
+                <button type="button" class="chip-btn" id="exAlignToggle" aria-pressed="true">Start-aligned (ATE)</button>
+              </div>
+              <div class="method-toggles" id="exMethodToggles" aria-label="Toggle trajectory methods"></div>
+            </div>
+          </div>
+
+          <!-- Main: Full-Width WebGL2 4D DA3 3D Scene -->
+          <div class="stage3d-main" style="height:clamp(370px, 42vw, 460px)">
+            <canvas id="ex3dCanvas" aria-label="Interactive 3D DA3 depth-lifted video and camera-space trajectories. Drag to rotate."></canvas>
+            <canvas id="ex3dOverlay" aria-hidden="true"></canvas>
+            <div class="hero-3d-hud">
+              <span class="hud-badge"><i></i><span id="ex3dStatus">3D DA3 Depth &middot; drag to orbit</span></span>
+            </div>
+          </div>
+
+          <!-- Synchronized Full-Width Force Profile & Timeline Scrubber -->
+          <div class="ex-force-footer">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px">
+              <div class="viz-legend" id="exForceLegend" style="margin:0"></div>
+              <div class="scrub-inline">
+                <button class="chip-btn" type="button" id="exPlayBtn">Pause</button>
+                <input type="range" id="exScrub" min="0" max="100" value="0" aria-label="Normalized interaction time">
+                <span class="mono" id="exTimeLabel">t = 0.00</span>
+              </div>
+            </div>
+            <div class="viz-svg-wrap">
+              <svg id="exForceSvg" role="img" aria-label="32-sample force profile comparison in Newtons"></svg>
+              <div class="viz-tooltip" id="exForceTip"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · Quantitative Results -->
+    <section class="vsec" id="baselines">
+      <div class="eyebrow">03 &middot; QUANTITATIVE EVALUATION</div>
+      <h2>Baseline comparisons on held-out Hoi! interactions</h2>
+      <p class="sec-lead">Evaluated on 99 held-out Hoi! sequences spanning unseen objects and an unseen scene. Best values per block are bold; second-best are underlined.</p>
+
+      <div class="table-wrap">
+        <table class="data-table left-cols">
+          <caption><span class="tbl-tag">Table 1</span>Baselines at a glance<span class="tbl-sub">T: third-person camera, G: gripper-mounted wrist camera; click and prompt are optional for VidForce</span></caption>
+          <thead>
+            <tr>
+              <th scope="col" class="txt">Method</th>
+              <th scope="col" class="txt">Approach</th>
+              <th scope="col" class="txt">Input (view)</th>
+              <th scope="col" class="c">3D Traj.</th>
+              <th scope="col" class="c">Peak Force</th>
+              <th scope="col" class="c">Force Profile</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" class="txt">D4RT initialization</th><td class="txt">Contact-seeded 4D tracks</td><td class="txt">RGB clip, contact (T)</td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td></tr>
+            <tr><th scope="row" class="txt">CoTracker3 + DA3</th><td class="txt">Tracked contact pixel + depth</td><td class="txt">RGB clip, contact (T)</td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td></tr>
+            <tr><th scope="row" class="txt">Articulate-Anything</th><td class="txt">Registered articulated 3D asset</td><td class="txt">5 frames, contact (T)</td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td></tr>
+            <tr><th scope="row" class="txt">EgoInfinity</th><td class="txt">3D human-hand reconstruction</td><td class="txt">RGB clip, contact (T, human)</td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td></tr>
+            <tr class="sep"><th scope="row" class="txt">GPT-5.5</th><td class="txt">Prompted VLM peak estimate</td><td class="txt">8 frames, optional text (T)</td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td></tr>
+            <tr><th scope="row" class="txt">ForceSight (zero-shot)</th><td class="txt">Single-frame force goal</td><td class="txt">RGB-D frame, text (G, T)</td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td></tr>
+            <tr><th scope="row" class="txt">ForceSight (adapted)</th><td class="txt">Per-frame force prediction head</td><td class="txt">RGB-D frame, text (G, T)</td><td class="c"><span class="chk no" aria-label="No">&#10007;</span></td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td></tr>
+            <tr class="ours sep"><th scope="row" class="txt">VidForce (ours)</th><td class="txt">Learned prototype prior + joint flow</td><td class="txt">RGB clip, optional click &amp; text (T)</td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td><td class="c"><span class="chk yes" aria-label="Yes">&#10003;</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption><span class="tbl-tag">Table 2</span>3D trajectory estimation<span class="tbl-sub">Median waypoint error in cm (&darr; lower is better) for manual and Qwen3-VL-proposed contacts</span></caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">ATE &middot; All &darr;</th>
+              <th scope="col">ATE &middot; Human &darr;</th>
+              <th scope="col">ATE &middot; Gripper &darr;</th>
+              <th scope="col">ADE &middot; All &darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><th colspan="5">Manual contact click</th></tr>
+            <tr><th scope="row">Stay at contact (reference)</th><td>17.5</td><td>18.7</td><td>13.2</td><td>27.7</td></tr>
+            <tr><th scope="row">Category mean trajectory (reference)</th><td>16.5</td><td>19.1</td><td>13.0</td><td>25.9</td></tr>
+            <tr><th scope="row">D4RT initialization</th><td><u>11.8</u></td><td><u>11.1</u></td><td><u>12.1</u></td><td>23.7</td></tr>
+            <tr><th scope="row">CoTracker3 + DA3</th><td>13.3</td><td>14.2</td><td>13.1</td><td><u>20.3</u></td></tr>
+            <tr><th scope="row">Articulate-Anything (adapted)</th><td>17.5</td><td>17.3</td><td>18.7</td><td>30.4</td></tr>
+            <tr><th scope="row">EgoInfinity (human hands only)</th><td>&ndash;</td><td>15.1</td><td>&ndash;</td><td>&ndash;</td></tr>
+            <tr class="ours sep"><th scope="row">VidForce (ours)</th><td><b>6.6 &plusmn; 0.4</b></td><td><b>7.9 &plusmn; 0.8</b></td><td><b>5.6 &plusmn; 0.2</b></td><td><b>11.4 &plusmn; 1.1</b></td></tr>
+            <tr class="group-row"><th colspan="5">Automatic self-click (Qwen3-VL-proposed contact)</th></tr>
+            <tr><th scope="row">D4RT initialization</th><td><u>12.0</u></td><td><u>13.3</u></td><td>11.6</td><td>27.4</td></tr>
+            <tr><th scope="row">CoTracker3 + DA3 (per-frame depth)</th><td>12.4</td><td>16.5</td><td><u>11.4</u></td><td><u>23.2</u></td></tr>
+            <tr class="ours sep"><th scope="row">VidForce (ours)</th><td><b>7.1 &plusmn; 0.5</b></td><td><b>8.8 &plusmn; 0.9</b></td><td><b>5.7 &plusmn; 0.0</b></td><td><b>17.0 &plusmn; 0.5</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption><span class="tbl-tag">Table 3</span>Force and wrist-torque estimation<span class="tbl-sub">Held-out evaluation sequences (&darr; lower is better; GPT-5.5 uses 8 frames)</span></caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col" class="txt">Camera View</th>
+              <th scope="col">Peak MAE &darr;</th>
+              <th scope="col">Peak RMSE &darr;</th>
+              <th scope="col">Profile RMSE &darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><th colspan="5">Force estimation (N)</th></tr>
+            <tr><th scope="row">GPT-5.5 (frames only)</th><td class="txt">Third-person</td><td><u>6.85</u></td><td>11.88</td><td>&ndash;</td></tr>
+            <tr><th scope="row">GPT-5.5 (frames + text)</th><td class="txt">Third-person</td><td>6.98</td><td>11.43</td><td>&ndash;</td></tr>
+            <tr><th scope="row">ForceSight (zero-shot)</th><td class="txt">Gripper-mounted &dagger;</td><td>12.33</td><td>19.53</td><td>&ndash;</td></tr>
+            <tr><th scope="row">ForceSight (adapted)</th><td class="txt">Gripper-mounted &dagger;</td><td>7.56 &plusmn; 0.28</td><td><u>10.84 &plusmn; 0.35</u></td><td><b>4.71 &plusmn; 0.16</b></td></tr>
+            <tr><th scope="row">ForceSight (zero-shot)</th><td class="txt">Third-person</td><td>13.75</td><td>20.96</td><td>&ndash;</td></tr>
+            <tr><th scope="row">ForceSight (adapted)</th><td class="txt">Third-person</td><td>10.30 &plusmn; 0.75</td><td>16.60 &plusmn; 0.92</td><td>7.55 &plusmn; 0.27</td></tr>
+            <tr class="ours sep"><th scope="row">VidForce (ours)</th><td class="txt">Third-person</td><td><b>4.81 &plusmn; 0.38</b></td><td><b>5.92 &plusmn; 0.42</b></td><td><u>5.52 &plusmn; 0.25</u></td></tr>
+            <tr class="group-row"><th colspan="5">Sensor-frame wrist torque (N m)</th></tr>
+            <tr><th scope="row">GPT-5.5 (frames only)</th><td class="txt">Third-person</td><td>0.693</td><td>0.842</td><td>&ndash;</td></tr>
+            <tr><th scope="row">GPT-5.5 (frames + text)</th><td class="txt">Third-person</td><td><u>0.550</u></td><td><u>0.725</u></td><td>&ndash;</td></tr>
+            <tr class="ours sep"><th scope="row">VidForce (ours, torque model)</th><td class="txt">Third-person</td><td><b>0.301 &plusmn; 0.021</b></td><td><b>0.384 &plusmn; 0.023</b></td><td><b>0.351 &plusmn; 0.014</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine-note">&plusmn; denotes sample standard deviation across three training seeds. ATE aligns predicted and ground-truth start points by translation only; ADE is unaligned. &dagger;Gripper-mounted ForceSight sees the wrist camera view and is scored once per episode.</p>
+    </section>
+
+    <!-- 04 · Real-World Kitchen Videos -->
+    <section class="vsec" id="real-world">
+      <div class="eyebrow">04 &middot; REAL-WORLD VIDEOS</div>
+      <h2>Real-world kitchen interactions beyond Hoi!</h2>
+      <p class="sec-lead">Seven phone videos record a person repeatedly opening and closing six kitchen objects across 46 episodes at varying speeds and extents. Even with automatic self-click and self-prompt, VidForce predicts repeatable 3D motion, higher peak force for opening than for closing on every object, and peaks consistent with luggage-scale readings.</p>
+
+      <!-- Live 6-Object 3D DA3 Real-World Carousel -->
+      <div id="wild3dApp" style="margin-bottom:18px">
+        <div class="ep-carousel-head">
+          <span class="mono" id="w3dCount">Object 1 / 6 &middot; Oven Door</span>
+          <div class="ep-step-btns">
+            <button class="chip-btn" type="button" id="w3dPrev" aria-label="Previous kitchen object">&larr; Prev</button>
+            <button class="chip-btn" type="button" id="w3dNext" aria-label="Next kitchen object">Next &rarr;</button>
+          </div>
+        </div>
+        <div class="w3d-strip" id="w3dStrip" role="tablist" aria-label="Real-world kitchen objects"></div>
+
+        <div class="stage3d-card">
+          <div class="stage3d-header">
+            <div class="clip2d-box">
+              <video id="w3d2dVid" autoplay muted loop playsinline preload="metadata" poster="videos/oven_2d_header.jpg" width="640" height="360" aria-label="Raw 2D RGB clip of a real-world kitchen object open and close interaction"></video>
+              <span class="hero-inset-tag">2D RGB Input Clip</span>
+            </div>
+            <div class="hdr-meta">
+              <span class="hdr-kicker" id="w3dKicker"><i></i>Real-World Oven Door &middot; Luggage-Scale Open Ref 47.1 N</span>
+              <p class="hdr-title" id="w3dHdrTitle">Open oven door &middot; Peak 45.4 N</p>
+              <p class="hdr-prompt" id="w3dHdrPrompt">Prompt: "open the oven door"</p>
+              <div class="hdr-stats" id="w3dHdrArc">3D arc 34.2 cm &middot; &Delta;Z -12.5 cm</div>
+            </div>
+            <div class="hdr-force-box" aria-hidden="true">
+              <div class="hfc-head"><span>Predicted Force f(t)</span><strong id="w3dForceVal">45.4 N</strong></div>
+              <svg id="w3dForceSvg"></svg>
+            </div>
+          </div>
+
+          <div class="stage3d-main" style="height:clamp(360px, 42vw, 450px)">
+            <canvas id="w3dCanvas" aria-label="Interactive 3D DA3 depth-lifted video of real-world kitchen objects. Drag to orbit."></canvas>
+            <canvas id="w3dOverlay" aria-hidden="true"></canvas>
+            <div class="hero-3d-hud">
+              <span class="hud-badge"><i></i><span id="w3dYawBadge">3D DA3 Depth &middot; drag to orbit</span></span>
+              <span class="hud-badge" id="w3dScaleBadge"><span style="color:var(--s-blue)">0 N</span>&nbsp;&rarr;&nbsp;<span style="color:var(--s-orange)">19 N</span>&nbsp;&rarr;&nbsp;<span style="color:var(--s-red)">38 N</span></span>
+            </div>
+          </div>
+
+          <div class="stage3d-footer">
+            <div class="segmented-tabs" role="tablist" aria-label="3D camera perspective">
+              <button type="button" role="tab" data-w3d-cam="orbit" aria-selected="true">3D Stereo Orbit</button>
+              <button type="button" role="tab" data-w3d-cam="right" aria-selected="false">Right 3D</button>
+              <button type="button" role="tab" data-w3d-cam="left" aria-selected="false">Left 3D</button>
+              <button type="button" role="tab" data-w3d-cam="front" aria-selected="false">Camera 0&deg;</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="chip-btn" type="button" id="w3dOpenBtn">Open (38.1 N)</button>
+              <button class="chip-btn" type="button" id="w3dCloseBtn">Close (33.6 N)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact High-Density 46-Episode Peak-Force Plot + Live Summary Table -->
+      <div class="lab-card" id="wild-explorer">
+        <div class="viz-controls" style="margin-bottom:10px">
+          <div class="segmented-tabs" role="tablist" aria-label="Input guidance condition">
+            <button type="button" role="tab" data-wild-mode="auto" aria-selected="true">Auto (Self-click + Self-prompt)</button>
+            <button type="button" role="tab" data-wild-mode="self_click" aria-selected="false">Self-click + Prompt</button>
+            <button type="button" role="tab" data-wild-mode="self_prompt" aria-selected="false">Manual + Self-prompt</button>
+            <button type="button" role="tab" data-wild-mode="manual" aria-selected="false">Manual + Prompt</button>
+          </div>
+        </div>
+        <div class="viz-panel" style="padding:12px 15px">
+          <div class="viz-legend" style="margin-bottom:8px">
+            <span><i style="background:#257de0"></i>Opening &amp; median</span>
+            <span><i style="background:#f47230"></i>Closing &amp; median</span>
+            <span><svg class="sym" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,2 14,8 8,14 2,8" fill="#ffffff" stroke="#1a1d1f" stroke-width="1.8"/></svg>Luggage-scale open ref.</span>
+            <span class="mono">&times; Misread prompt &middot; &dagger; Scale unable to settle</span>
+          </div>
+          <div class="wild-compact-grid">
+            <div class="viz-svg-wrap">
+              <svg id="wildSvg" role="img" aria-label="Predicted peak forces across 46 real-world kitchen episodes"></svg>
+              <div class="viz-tooltip" id="wildTip"></div>
+            </div>
+            <div id="wildDenseTableWrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · Real-Robot Deployment -->
+    <section class="vsec" id="robot">
+      <div class="eyebrow">05 &middot; ROBOT DEPLOYMENT</div>
+      <h2>Force-aware articulation on Boston Dynamics Spot</h2>
+      <p class="sec-lead">Spot records a human demonstration with its arm camera and streams the predicted 3D trajectory and force profile to its 20 Hz Cartesian arm impedance controller (<span class="math"><b>F</b> = <b>K</b>(<b>x</b><sub>ref</sub> &minus; <b>x</b>) + <b>B</b>(<b>x&#x0307;</b><sub>ref</sub> &minus; <b>x&#x0307;</b>) + <b>F</b><sub>ff</sub></span>). The force profile opens both the drawer and the high-effort oven door safely below a set safe limit at the gripper, whereas a constant force pull needs per-object calibration.</p>
+
+      <div class="video-pair-grid" id="spot-demos">
+        <div class="video-tile">
+          <video autoplay muted loop playsinline preload="metadata" poster="videos/spot_oven.jpg" width="1280" height="720" aria-label="Spot opening the oven door from a human demonstration">
+            <source src="videos/spot_oven.mp4" type="video/mp4">
+          </video>
+          <span class="tile-tag">Oven Door &middot; Revolute (7/10)</span>
+        </div>
+        <div class="video-tile">
+          <video autoplay muted loop playsinline preload="metadata" poster="videos/spot_drawer.jpg" width="1280" height="720" aria-label="Spot opening the drawer from a human demonstration">
+            <source src="videos/spot_drawer.mp4" type="video/mp4">
+          </video>
+          <span class="tile-tag">Drawer &middot; Prismatic (9/10)</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption><span class="tbl-tag">Spot Trials</span>Successful openings out of 5 trials per viewpoint<span class="tbl-sub">F: force failure, T: trajectory failure, P: partial opening</span></caption>
+          <thead>
+            <tr><th scope="col">Object</th><th scope="col" class="c">Viewpoint</th><th scope="col" class="c">Load</th><th scope="col">Without force</th><th scope="col" class="c">Constant level</th><th scope="col">Constant force</th><th scope="col">VidForce profile</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="rowgroup" rowspan="2">Oven door (revolute)</th><td class="c">View 1</td><td class="c">&ndash;</td><td>0/5 <small>(4F, 1T)</small></td><td class="c" rowspan="2">20 N</td><td>0/5 <small>(4F, 1T)</small></td><td><b>3/5</b> <small>(1P, 1T)</small></td></tr>
+            <tr><td class="c">View 2</td><td class="c">&ndash;</td><td>0/5 <small>(4F, 1T)</small></td><td>0/5 <small>(4F, 1T)</small></td><td><b>4/5</b> <small>(1T)</small></td></tr>
+            <tr class="sep"><th scope="rowgroup" rowspan="2">Drawer (prismatic)</th><td class="c">View 1</td><td class="c">Empty</td><td>5/5</td><td class="c" rowspan="2">8 N</td><td>5/5</td><td><b>5/5</b></td></tr>
+            <tr><td class="c">View 2</td><td class="c">~5 kg</td><td>3/5 <small>(2T)</small></td><td>4/5 <small>(1T)</small></td><td><b>4/5</b> <small>(1T)</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-block" id="spot-sweep">
+        <h3><span>5.1</span>Calibrating a constant force pull vs. executing the predicted force profile</h3>
+        <p class="sec-lead">A set safe limit of 1.3 times the maximum planned force protects the gripper from unsafe force build-up. Stepping up a constant force pull either fails to clear the oven latch or yanks the door into a safety-limit stop, whereas the smoothly rising VidForce profile opens it cleanly within the limit.</p>
+        <div class="spot-sweep-grid" id="spotSweepGrid" aria-label="Select Spot oven force condition"></div>
+        <div class="fig-card">
+          <figure>
+            <video id="spotSweepVideo" controls autoplay muted loop playsinline preload="metadata" poster="videos/spot_oven_forces.jpg?v=20261116" width="1280" height="720" style="width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#101314" aria-label="Spot at the oven door under 20, 40, 50 and 60 N constant forces versus the predicted force profile, showing commanded and measured force at the gripper">
+              <source src="videos/spot_oven_forces.mp4?v=20261116" type="video/mp4">
+            </video>
+            <figcaption><strong>Spot oven-door constant-force sweep.</strong> Constant 20, 40, 50, and 60 N pulls followed by the predicted VidForce force profile, showing commanded and measured force at the gripper, then a marked trajectory-miss failure.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · Physics Simulation -->
+    <section class="vsec" id="simulation">
+      <div class="eyebrow">06 &middot; PHYSICS SIMULATION</div>
+      <h2>Force profile versus constant force pull under varying loads</h2>
+      <p class="sec-lead">Even when a calibrated constant force pull works on one object, hidden contents can change a drawer's mass without changing its appearance. Across MuJoCo twins under identical impedance gains, the temporal force profile opens empty and loaded drawers without end-stop slam, unlike constant force pulls.</p>
+
+      <div id="simApp">
+        <div class="lab-card sim-lab">
+          <div class="viz-controls">
+            <div class="segmented-tabs" role="tablist" aria-label="Choose simulated object">
+              <button type="button" role="tab" data-sim-twin="0" aria-selected="false">Empty Drawer</button>
+              <button type="button" role="tab" data-sim-twin="1" aria-selected="true">Drawer + 3.4 kg</button>
+              <button type="button" role="tab" data-sim-twin="2" aria-selected="false">Drawer + 35 kg Block</button>
+              <button type="button" role="tab" data-sim-twin="3" aria-selected="false">Oven Door</button>
+            </div>
+            <div class="segmented-tabs" role="tablist" aria-label="Along-path stiffness K">
+              <button type="button" role="tab" data-sim-k="100" aria-selected="false"><span class="math"><i>K</i> = 100</span>&nbsp;N/m</button>
+              <button type="button" role="tab" data-sim-k="300" aria-selected="true"><span class="math"><i>K</i> = 300</span>&nbsp;N/m</button>
+            </div>
+          </div>
+
+          <div class="sim-quad-grid" id="simQuadGrid" aria-live="polite"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="viz-controls">
+            <span class="mono" style="color:var(--ink-2);font-weight:600">RIGID END-STOP IMPACT SUMMARY (ALL FOUR TWINS)</span>
+            <div class="segmented-tabs" role="tablist" aria-label="Simulation summary format">
+              <button type="button" role="tab" data-sim-view="chart" aria-selected="true">Chart</button>
+              <button type="button" role="tab" data-sim-view="table" aria-selected="false">Table</button>
+            </div>
+          </div>
+          <div class="viz-panel">
+            <p class="abl-question" id="simImpactQuestion"></p>
+            <div class="viz-legend" id="simImpactLegend"></div>
+            <div class="viz-svg-wrap" id="simImpactSvgWrap">
+              <svg id="simImpactSvg" role="img" aria-label="Kinetic impact energy at the rigid end stop across all four simulated twins"></svg>
+              <div class="viz-tooltip" id="simImpactTip"></div>
+            </div>
+            <div id="simImpactTableWrap" hidden></div>
+            <p class="abl-footnote">Teal beads in the MuJoCo viewports trace the 3D handle articulation path (every 3 cm). Shuffled profile video shows draw 1 of 5; chart and table report the 5-draw mean.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="vfooter">
+    <div class="footer-meta">
+      <span class="mono">VidForce &middot; project page</span>
+      <a href="#intro">Back to top &uarr;</a>
     </div>
-  </section>
-</main>
-<footer class="footer"><div class="container reading-width has-text-centered"><p><a href="#overview">Back to Top</a></p><p class="template-credit">Layout inspired by <a href="https://nerf-mae.github.io/" rel="noreferrer">NeRF-MAE</a>. Original page adapted from the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" rel="noreferrer">Academic Project Page Template</a> and <a href="https://nerfies.github.io/" rel="noreferrer">Nerfies</a>. Website layout: <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noreferrer">CC BY-SA 4.0</a>.</p></div></footer>
+  </footer>
+</div>
+
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Full-resolution figure preview">
+  <button class="lightbox-close" type="button" aria-label="Close figure preview">&times;</button>
+  <img src="data:," alt="">
+</div>
+
+<script src="static/js/data.js?v=20261209d" defer></script>
+<script src="static/js/oven3d_meta.js?v=20261208g" defer></script>
+<script src="static/js/wild3d_meta.js?v=20261209g" defer></script>
+<script src="static/js/nav.js?v=20261209u" defer></script>
+<script src="static/js/hero.js?v=20261208h" defer></script>
+<script src="static/js/explorer.js?v=20261209d" defer></script>
+<script src="static/js/wild3d.js?v=20261209h" defer></script>
+<script src="static/js/charts.js?v=20261209g" defer></script>
+<script src="static/js/carousel.js?v=20261209l" defer></script>
 </body>
 </html>
