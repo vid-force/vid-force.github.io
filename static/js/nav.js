@@ -121,6 +121,16 @@
     return { link: a, el: document.getElementById(a.getAttribute("href").slice(1)) };
   }).filter(function (t) { return !!t.el; });
 
+  /* On narrow screens the section links scroll sideways: keep the current one centred */
+  var topNav = document.querySelector(".top-nav");
+  var lastActiveLink = null;
+  function centerNavLink(a) {
+    if (!topNav || !a || topNav.scrollWidth <= topNav.clientWidth + 1) return;
+    var nr = topNav.getBoundingClientRect(), lr = a.getBoundingClientRect();
+    var left = topNav.scrollLeft + (lr.left + lr.width / 2) - (nr.left + nr.width / 2);
+    try { topNav.scrollTo({ left: left, behavior: "smooth" }); } catch (e) { topNav.scrollLeft = left; }
+  }
+
   function onScroll() {
     var y = window.scrollY || window.pageYOffset || 0;
     var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -135,6 +145,8 @@
       if (targets[i].el.getBoundingClientRect().top + y <= probe) active = targets[i];
     }
     navLinks.forEach(function (a) { a.classList.toggle("current", active ? a === active.link : false); });
+    var cur = active ? active.link : null;
+    if (cur !== lastActiveLink) { lastActiveLink = cur; centerNavLink(cur); }
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });

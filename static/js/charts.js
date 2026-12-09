@@ -107,7 +107,8 @@
     });
 
     function drawProtoSvg() {
-      var W = 520, H = pState.mode === "stages" ? 196 : 250, padL = 40, padR = 18, padT = 14, padB = 28;
+      var mobP = !!(window.VFMobile && VFMobile.narrow());
+      var W = mobP ? VFMobile.width(protoSvg) : 520, H = pState.mode === "stages" ? 196 : 250, padL = 40, padR = 18, padT = 14, padB = 28;
       var pw = W - padL - padR, ph = H - padT - padB;
       var out = [];
       if (pState.mode === "codebook") {
@@ -169,12 +170,13 @@
             '<span>(Ref <b>' + f.peak_gt.toFixed(1) + ' N</b>)</span>';
         }
       }
-      out.push('<text x="' + (padL + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="var(--ink-3)" font-size="10.5" font-family="JetBrains Mono,monospace">Normalized interaction time (32 samples, force in N)</text>');
+      out.push('<text x="' + (padL + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="var(--ink-3)" font-size="10.5" font-family="JetBrains Mono,monospace">' + (mobP ? "Normalized time (32 samples, N)" : "Normalized interaction time (32 samples, force in N)") + '</text>');
       protoSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
       protoSvg.innerHTML = out.join("");
     }
     syncProtoModeBtns();
     drawProtoSvg();
+    if (window.VFMobile) VFMobile.onChange(drawProtoSvg);
   }
 
   /* 1.2 Data-Efficiency, Prior Organizations, Flow & VidForce Guidance, and Force & Torque Modality */
@@ -420,8 +422,38 @@
           '</tbody></table>';
       }
 
-      ablSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
-      ablSvg.innerHTML = out.join("");
+      var mobA = null;
+      if (window.VFMobile && VFMobile.narrow()) {
+        var mN = function (v) { return v.toFixed(2) + " N"; };
+        var tipA = function (r) { return r.name + " — Peak MAE: " + r.mae.toFixed(2) + " N · Profile RMSE: " + r.prof.toFixed(2) + " N · ATE: " + r.ate.toFixed(1) + " cm"; };
+        if (aState.tab === "supervision") {
+          mobA = { opts: { head: "Peak-Force Error: MAE (N) ↓", layout: "inline" }, panels: bm.supervision.map(function (row) {
+            return { title: row.share + " force labels", max: 10, rows: [
+              { name: "VidForce (K=10)", val: row.ours, c: "#257de0", bold: true, txt: row.ours.toFixed(2) + " ± " + row.ours_sd.toFixed(2), tip: "VidForce (K=10) at " + row.share + " force labels: " + row.ours.toFixed(2) + " ± " + row.ours_sd.toFixed(2) + " N Peak MAE" },
+              { name: "Global prior (K=1)", val: row.global, c: "#f47230", bold: false, txt: row.global.toFixed(2) + " ± " + row.global_sd.toFixed(2), tip: "Global prior (K=1) at " + row.share + " force labels: " + row.global.toFixed(2) + " ± " + row.global_sd.toFixed(2) + " N Peak MAE" }
+            ] };
+          }) };
+        } else if (aState.tab === "priors") {
+          mobA = { opts: {}, panels: [{ title: "Peak-Force Error: MAE (N) ↓", max: 6.5, rows: priorRows.map(function (r) {
+            return { name: r.name, val: r.mae, c: r.ours ? "#257de0" : "#7f8c96", bold: r.ours, txt: mN(r.mae), tip: tipA(r) };
+          }) }] };
+        } else if (aState.tab === "heads") {
+          var hp = function (title, arr) { return { title: title, max: 7.5, rows: arr.map(function (r) {
+            return { name: r.name, val: r.mae, c: r.c, bold: r.bold, txt: mN(r.mae), tip: tipA(r) };
+          }) }; };
+          mobA = { opts: {}, panels: [hp("Head Ablation: MAE (N) ↓", headRows), hp("VidForce Guidance: MAE (N) ↓", guidRows)] };
+        } else if (aState.tab === "modality") {
+          var mp = function (title, unit, dec, max, arr) { return { title: title, max: max, rows: arr.map(function (r) {
+            return { name: r.name, val: r.mae, c: r.c, bold: r.bold, txt: r.mae.toFixed(dec) + unit, tip: r.name + " — Peak MAE: " + r.mae.toFixed(dec) + unit + " · Peak RMSE: " + r.rmse.toFixed(dec) + unit + (r.prof !== "–" ? " · Profile RMSE: " + r.prof + unit : "") };
+          }) }; };
+          mobA = { opts: {}, panels: [mp("3rd-Person Force: MAE (N) ↓", " N", 2, 11.5, forceMod), mp("Wrist Torque: MAE (N m) ↓", " N m", 3, 0.78, torqueMod)] };
+        }
+      }
+      if (mobA) VFMobile.hbars(ablSvg, mobA.panels, mobA.opts);
+      else {
+        ablSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        ablSvg.innerHTML = out.join("");
+      }
       ablSvg.querySelectorAll("[data-tip]").forEach(function (el) {
         el.addEventListener("pointerenter", function (e) {
           if (!ablTip) return;
@@ -435,6 +467,7 @@
       });
     }
     renderAblation();
+    if (window.VFMobile) VFMobile.onChange(renderAblation);
 
     /* 1.3 Extended Analysis: Heavy & Tail Regimes, K-Sweep, Human Transfer & Motion Cues, and Inference Runtime */
     var deepSvg = document.getElementById("deepSvg");
@@ -692,8 +725,49 @@
             '</tbody></table>';
         }
 
-        deepSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
-        deepSvg.innerHTML = out.join("");
+        var mobD = null;
+        if (window.VFMobile && VFMobile.narrow()) {
+          if (dState.tab === "regimes") {
+            mobD = { opts: { layout: "inline" }, panels: cols.map(function (col) {
+              return { title: col.title + " ↓", max: col.maxV, rows: regRows.map(function (r) {
+                var v = r[col.key];
+                return { name: r.short, val: v, c: r.c, bold: r.bold, txt: v.toFixed(2) + " N", tip: r.name + " on " + col.title + ": " + v.toFixed(2) + " N Peak MAE (Overall: " + r.all.toFixed(2) + " N)" };
+              }) };
+            }) };
+          } else if (dState.tab === "ksweep") {
+            mobD = { opts: { layout: "inline" }, panels: [
+              { title: "Peak-Force Error: MAE (N) ↓", max: 6.5, rows: kRows.map(function (r) {
+                return { name: r.k, val: r.mae, c: r.c, bold: r.sel, txt: r.mae.toFixed(2) + " N", tip: r.k + " — Peak MAE: " + r.mae.toFixed(2) + " ± " + r.sd.toFixed(2) + " N · Peak RMSE: " + r.rmse.toFixed(2) + " N · ATE: " + r.ate.toFixed(1) + " cm" };
+              }) },
+              { title: "Active Prototypes: Used (%)", max: 100, rows: kRows.map(function (r) {
+                return { name: r.k, val: r.pct, c: r.c, bold: r.sel, txt: r.pct + "% (" + r.used + ")", tip: r.k + " — Active prototypes: " + r.used + " (" + r.pct + "%) · Effective entropy count: " + r.eff };
+              }) }
+            ] };
+          } else if (dState.tab === "transfer") {
+            mobD = { opts: {}, panels: [
+              { title: "Human Video Transfer: Error (N) ↓", max: 20.5, rows: pairItems.map(function (r) {
+                return { name: r.name, val: r.val, c: r.c, bold: r.bold, txt: r.val.toFixed(2) + " N", tip: "Human video (" + r.name + "): " + r.val.toFixed(2) + " ± " + r.sd + " N · Human ATE: " + r.ate };
+              }) },
+              { title: "Dense 4D Motion Field Ablation ↓", max: 11.0, rows: motItems.map(function (r) {
+                return { name: r.name, val: r.val, c: r.c, bold: r.bold, txt: r.val.toFixed(r.unit === " cm" ? 1 : 2) + r.unit, tip: r.tip };
+              }) }
+            ] };
+          } else if (dState.tab === "runtime") {
+            mobD = { opts: {}, panels: [
+              { title: "VidForce Stage Time (s) ↓", max: 3.1, rows: stageTime.map(function (r) {
+                return { name: r.name, val: r.t, c: r.c, bold: r.bold, txt: r.t.toFixed(2) + " s", tip: r.name + " — Median latency: " + r.t.toFixed(2) + " s · Params: " + r.params + " · VRAM: " + r.mem };
+              }) },
+              { title: "Total Episode Runtime (s) ↓", max: 11.5, rows: totTime.map(function (r) {
+                return { name: r.name, val: r.t, c: r.c, bold: r.bold, txt: r.t.toFixed(2) + " s", tip: r.name + ": " + r.t.toFixed(2) + " s per clip (" + r.note + ")" };
+              }) }
+            ] };
+          }
+        }
+        if (mobD) VFMobile.hbars(deepSvg, mobD.panels, mobD.opts);
+        else {
+          deepSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+          deepSvg.innerHTML = out.join("");
+        }
         deepSvg.querySelectorAll("[data-tip]").forEach(function (el) {
           el.addEventListener("pointerenter", function (e) {
             if (!deepTip) return;
@@ -707,6 +781,7 @@
         });
       }
       renderDeep();
+      if (window.VFMobile) VFMobile.onChange(renderDeep);
     }
   }
 
@@ -733,7 +808,7 @@
 
     function drawWild() {
       var objs = ["oven door", "drawer", "dishwasher door", "freezer drawer", "cabinet door", "refrigerator door"];
-      var W = 490, H = 196, labelW = 114, padR = 16, pw = W - labelW - padR, maxN = 56;
+      var W = (window.VFMobile && VFMobile.narrow()) ? VFMobile.width(wildSvg) : 490, H = 196, labelW = 114, padR = 16, pw = W - labelW - padR, maxN = 56;
       var out = [], tblRows = [];
       [0, 10, 20, 30, 40, 50].forEach(function (v) {
         var px = labelW + (v / maxN) * pw;
@@ -808,5 +883,6 @@
       });
     }
     drawWild();
+    if (window.VFMobile) VFMobile.onChange(drawWild);
   }
 })();

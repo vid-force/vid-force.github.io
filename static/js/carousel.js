@@ -121,6 +121,7 @@
       " H" + x0.toFixed(1) + " Z";
   }
 
+  if (window.VFMobile) VFMobile.onChange(function () { renderImpactSummary(); });
   function renderImpactSummary() {
     if (!simSvg) return;
     if (simQuestion) {
@@ -168,8 +169,21 @@
       });
     });
 
-    simSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
-    simSvg.innerHTML = out.join("");
+    if (window.VFMobile && VFMobile.narrow()) {
+      VFMobile.hbars(simSvg, TWINS.map(function (tw, ci) {
+        var activeTw = ci === st.twinIdx;
+        return { title: tw.label + " ↓", titleColor: activeTw ? "var(--accent)" : null, titleWeight: activeTw ? 700 : 600, max: maxE, rows: CONDS.map(function (c) {
+          var rec = (DATA.sim[tw.key + "__stop__K" + st.k] || {})[c.key];
+          if (!rec || rec.reach === "no") return { name: c.title, val: null, note: "&#10007; stalled", bold: c.ours };
+          var ke = rec.ke_j || 0, stopN = rec.peak_stop_n ? Math.round(rec.peak_stop_n) : 0;
+          return { name: c.title, val: ke, c: c.color, bold: c.ours, txt: ke < 0.095 ? ke.toFixed(3) + " J" : ke.toFixed(2) + " J",
+                   tip: tw.label + " · " + c.title + " — Impact E: " + ke.toFixed(3) + " J" + (stopN ? " · Peak stop force: " + stopN + " N" : " · No stop contact") };
+        }) };
+      }), { tipAttr: "data-stip", layout: "inline" });
+    } else {
+      simSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      simSvg.innerHTML = out.join("");
+    }
     simSvg.querySelectorAll("[data-stip]").forEach(function (el) {
       el.addEventListener("pointerenter", function (e) {
         if (!simTip) return;

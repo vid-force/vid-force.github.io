@@ -283,7 +283,8 @@
   function renderForceChart(ep, spanFrac) {
     var f = ep.force;
     if (!forceSvg) return;
-    var W = 920, H = 178, padL = 42, padR = 18, padT = 14, padB = 28;
+    var W = (window.VFMobile && VFMobile.narrow()) ? VFMobile.width(forceSvg) : 920, H = 178, padL = 42, padR = 18, padT = 14, padB = 28;
+    forceSvg._vfW = W;
     var pw = W - padL - padR, ph = H - padT - padB;
     var allVals = f.gt.concat(f.ours, f.prior, f.forcesight || []);
     var maxY = Math.max(15, Math.ceil(Math.max.apply(null, allVals) / 10) * 10);
@@ -306,7 +307,7 @@
       grid.push('<text x="' + (padL - 7) + '" y="' + (py + 3.5).toFixed(1) + '" text-anchor="end" fill="var(--ink-3)" font-size="10.5" font-family="JetBrains Mono,monospace">' + Math.round(v) + '</text>');
     }
     grid.push('<text x="' + padL + '" y="' + (H - 6) + '" fill="var(--ink-3)" font-size="10.5" font-family="JetBrains Mono,monospace">t = 0.0</text>');
-    grid.push('<text x="' + (padL + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="var(--ink-3)" font-size="10.5" font-family="JetBrains Mono,monospace">Normalized interaction time</text>');
+    grid.push('<text x="' + (padL + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" fill="var(--ink-3)" font-size="10.5" font-family="JetBrains Mono,monospace">' + (W < 600 ? "Normalized time" : "Normalized interaction time") + '</text>');
     grid.push('<text x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end" fill="var(--ink-3)" font-size="10.5" font-family="JetBrains Mono,monospace">1.0</text>');
 
     var oursPts = f.ours.map(function (val, idx) { return [padL + (idx / 31) * pw, padT + ph - (val / maxY) * ph]; });
@@ -331,7 +332,8 @@
     forceSvg.addEventListener("pointermove", function (e) {
       var ep = DATA.episodes[st.epIdx], f = ep.force, s0 = ep.span[0], s1 = ep.span[1];
       var rect = forceSvg.getBoundingClientRect();
-      var frac = Math.max(0, Math.min(1, (((e.clientX - rect.left) / Math.max(1, rect.width)) * 920 - 42) / (920 - 60)));
+      var W0 = forceSvg._vfW || 920;
+      var frac = Math.max(0, Math.min(1, (((e.clientX - rect.left) / Math.max(1, rect.width)) * W0 - 42) / (W0 - 60)));
       var bin = Math.min(31, Math.max(0, Math.round(frac * 31)));
       var spanF = bin / 31;
       var clipF = (s0 + spanF * (s1 - s0)) / 15;

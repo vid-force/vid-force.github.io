@@ -1,0 +1,91 @@
+/* Phones and small tablets. Every rule sits inside a width query, so desktop layouts are untouched. */
+
+/* Wide tables inside the Real-World panel scroll inside their own box instead of widening the page */
+@media (max-width: 880px) {
+  #wildDenseTableWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+}
+
+@media (max-width: 720px) {
+  /* Sticky top bar: mark, scrollable section links with soft edges, theme button */
+  .topbar-inner { padding: 0 10px 0 14px; gap: 6px; }
+  .top-nav {
+    flex: 1 1 auto; min-width: 0; padding: 0 12px; scroll-padding-inline: 24px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  }
+  .top-nav a { padding: 8px 10px; font-size: 13px; }
+  .theme-btn { padding: 8px 11px; font-size: 12px; flex: 0 0 auto; }
+  .brand { flex: 0 0 auto; }
+
+  /* Page rhythm and panel padding: give content the width */
+  .wrap { padding: 0 14px; }
+  section.vsec { padding: 34px 0; }
+  .vsec h2 { font-size: 23px; }
+  .sec-lead { font-size: 15.5px; line-height: 1.6; }
+  .tldr { font-size: 17px; }
+  .abstract { padding: 18px 16px; font-size: 16px; line-height: 1.7; }
+  .key-points { padding: 14px 14px 14px 16px; }
+  .key-points li { font-size: 15px; }
+  .pipe-card { padding: 12px; }
+  .pipe-detail { padding: 12px 13px; font-size: 14.5px; }
+  .lab-card, .sim-lab { padding: 14px 11px; }
+  .viz-panel { padding: 12px 10px; }
+  .abl-question { font-size: 13.5px; }
+  .stage3d-header, .ex-header-vertical { padding: 12px; gap: 12px; }
+  .stage3d-footer, .ex-force-footer { padding: 10px 12px 12px; }
+  .scrub-inline { min-width: 0; max-width: none; }
+
+  /* Touch-sized controls */
+  .segmented-tabs button, .chip-btn { padding: 8px 13px; min-height: 36px; }
+  .m-tog { padding: 8px 11px; min-height: 34px; font-size: 12.5px; }
+  .copy-btn { padding: 9px 13px; }
+  .ep-nav-arrow { min-height: 44px; }
+
+  /* Small labels up to a readable size */
+  .ep-btn .ep-idx { font-size: 11px; }
+  .ep-btn small, .w3d-obj-btn small { font-size: 11px; }
+  .proto-pill-top em { font-size: 11px; }
+  .proto-ep-kicker, .hdr-kicker { font-size: 11px; }
+  .hero-inset-tag { font-size: 10.5px; }
+  .sweep-card .sw-row, .sweep-card .sw-row b { font-size: 11.5px; }
+  .sweep-card .sw-out { font-size: 11.5px; }
+  .wild-dense-table { font-size: 13px; }
+  .wild-dense-table thead th { font-size: 11px; }
+  .toc-no { font-size: 11px; }
+  .btn.off small { font-size: 10.5px; }
+  .data-table tr.group-row th { font-size: 12px; }
+
+  /* Tables: keep columns readable, scroll sideways, first column stays in view */
+  .table-wrap { padding: 12px 0 10px 10px; -webkit-overflow-scrolling: touch; }
+  .table-wrap > .data-table { min-width: 600px; font-size: 13.5px; }
+  .data-table caption { font-size: 14.5px; padding-right: 10px; }
+  .data-table th, .data-table td { padding: 7.5px 10px; }
+  .table-wrap > .data-table tbody th:first-child,
+  .table-wrap > .data-table thead th:first-child {
+    position: sticky; left: 0; z-index: 1; min-width: 128px; max-width: 168px;
+    background: var(--bg); box-shadow: 1px 0 0 var(--line);
+  }
+  .table-wrap > .data-table tr.ours th:first-child {
+    background: linear-gradient(var(--ours-bg), var(--ours-bg)), var(--bg);
+  }
+  .table-wrap > .data-table tr.group-row th:first-child { position: static; max-width: none; background: var(--paper); box-shadow: none; }
+
+  /* Citation block wraps instead of running off the edge */
+  .bib pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; padding: 46px 14px 14px; }
+
+  /* Intro: contents list and chapter chips sized for touch */
+  .intro-toc-head { font-size: 10px; margin-bottom: 6px; }
+  .intro-toc-list { gap: 0; }
+  .intro-toc-list a { font-size: 13px; padding: 5px 0; gap: 9px; }
+  .intro-toc-list .toc-no { font-size: 11px; min-width: 18px; }
+  .intro-ch-btn { min-height: 34px; padding: 8px 13px; font-size: 12px; }
+  .glass-pill.muted small { font-size: 10.5px; }
+
+  /* Footer */
+  footer.vfooter { padding: 26px 0 40px; gap: 16px; }
+}
+
+@media (max-width: 520px) {
+  .brand .wm-text { display: none; }
+  .hdr-title { font-size: 16px; }
+}
