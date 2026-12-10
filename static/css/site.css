@@ -57,6 +57,9 @@
   --s-green: #0aac23;
   --s-violet: #9887ef;
   --s-red: #eb6263;
+  /* Outcome of a Spot run (robot videos, sweep cards, intro): opens / opens but the door does not stay open / never opens */
+  --st-ok: #1fae3c; --st-part: #f2a900; --st-fail: #e04848;
+  --st-ok-ink: #45d163; --st-part-ink: #f6bb33; --st-fail-ink: #f47a7a;
   --sans: 'InterVar', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --wide: 1080px;
@@ -99,6 +102,8 @@ html[data-theme="day"] {
   --s-green: #008a17;
   --s-violet: #6a4ce2;
   --s-red: #ec4647;
+  --st-ok: #129a31; --st-part: #e8a400; --st-fail: #d83636;
+  --st-ok-ink: #0b7a24; --st-part-ink: #8f5f00; --st-fail-ink: #c42a2a;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -268,7 +273,8 @@ code { font: 400 0.86em var(--mono); color: var(--ink); background: var(--paper-
   transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
 .intro-const-hud.on { opacity: 1; transform: none; }
-.intro-const-hud.limit { border-color: rgba(255, 110, 110, 0.75); }
+.intro-const-hud.st-fail { background: rgba(178, 36, 36, 0.66); border-color: rgba(255, 128, 128, 0.85); }
+.intro-const-hud.st-part { background: rgba(196, 136, 0, 0.66); border-color: rgba(255, 208, 102, 0.9); }
 .intro-const-hud .limit-alert {
   display: none; align-items: center; gap: 5px;
   padding: 3px 8px; border-radius: 999px;
@@ -288,8 +294,8 @@ code { font: 400 0.86em var(--mono); color: var(--ink); background: var(--paper-
   color: rgba(235, 243, 247, 0.78); background: rgba(14, 25, 32, 0.56); border: 1px solid rgba(255,255,255,0.18);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.intro-ch-btn[aria-selected="true"], .intro-ch-btn:hover { color: #fff; background: rgba(51, 140, 237, 0.52); border-color: rgba(140, 198, 255, 0.85); }
-.intro-ch-btn.const[aria-selected="true"] { background: rgba(231, 102, 36, 0.56); border-color: rgba(255, 176, 132, 0.85); }
+.intro-ch-btn[aria-selected="true"], .intro-ch-btn:hover { color: #fff; background: rgba(24, 150, 56, 0.56); border-color: rgba(126, 228, 150, 0.85); }
+.intro-ch-btn.const[aria-selected="true"], .intro-ch-btn.const:hover { background: rgba(196, 42, 42, 0.58); border-color: rgba(255, 150, 150, 0.85); }
 .intro-progress { width: 100%; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.22); overflow: hidden; }
 .intro-progress span { display: block; height: 100%; width: 0%; background: #8ec8ff; transition: width 0.15s linear; }
 

@@ -80,9 +80,14 @@
         var lvl = t < 29.8 ? "20 N" : (t < 35.5 ? "50 N" : "60 N");
         constVal.textContent = "Constant " + lvl;
         constHud.classList.toggle("limit", t >= 37.08);
+        /* outcome colour, as the sweep video: 20 N never opens (red); 50 and 60 N open, but the door does not stay open (yellow) */
+        constHud.classList.toggle("st-fail", t < 29.8);
+        constHud.classList.toggle("st-part", t >= 29.8);
       } else {
         constHud.classList.remove("on");
         constHud.classList.remove("limit");
+        constHud.classList.remove("st-fail");
+        constHud.classList.remove("st-part");
       }
     }
   }

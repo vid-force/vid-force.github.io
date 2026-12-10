@@ -275,6 +275,9 @@
 .video-tile { position: relative; border-radius: 12px; overflow: hidden; background: #0c1216; border: 1px solid var(--line); }
 .video-tile video { width: 100%; height: auto; display: block; }
 .tile-tag { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; font: 600 11px/1 var(--mono); }
+/* both clips are VidForce openings: border and tag in the "opens" colour */
+#spot-demos .video-tile { border: 2px solid var(--st-ok); }
+#spot-demos .tile-tag { background: rgba(18, 140, 46, 0.86); }
 
 .spot-sweep-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
 .sweep-card {
@@ -284,11 +287,25 @@
   cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease;
 }
 .sweep-card:hover { border-color: var(--line-strong); }
-.sweep-card.safe { background: rgba(10, 172, 35, 0.14); border-color: rgba(10, 172, 35, 0.45); }
 .sweep-card.active { border-color: var(--s-blue); box-shadow: 0 0 0 2px var(--s-blue) inset; }
 .sweep-card strong { display: block; font-size: 12.8px; line-height: 1.25; margin-bottom: 3px; color: var(--ink); }
 .sweep-card .sw-out { display: block; font: 600 10.8px/1.3 var(--mono); color: var(--s-red); margin-bottom: 8px; }
-.sweep-card.safe .sw-out { color: var(--s-green); }
+/* Outcome of each condition, as the title boxes of the video: green opens, yellow opens but the door does not stay open,
+   red never opens. Border and shade in that colour; the card of the part that plays gets a ring and a stronger shade. */
+.sweep-card.st-ok { --st: var(--st-ok); --st-ink: var(--st-ok-ink); }
+.sweep-card.st-part { --st: var(--st-part); --st-ink: var(--st-part-ink); }
+.sweep-card.st-fail { --st: var(--st-fail); --st-ink: var(--st-fail-ink); }
+.sweep-card.st-ok, .sweep-card.st-part, .sweep-card.st-fail {
+  border: 2px solid var(--st); background: color-mix(in srgb, var(--st) 12%, var(--panel-bg));
+}
+.sweep-card.st-ok .sw-out, .sweep-card.st-part .sw-out, .sweep-card.st-fail .sw-out { color: var(--st-ink); }
+.sweep-card.st-ok.active, .sweep-card.st-part.active, .sweep-card.st-fail.active {
+  border-color: var(--st); box-shadow: 0 0 0 2px var(--st) inset; background: color-mix(in srgb, var(--st) 24%, var(--panel-bg));
+}
+#spotSweepVideo { border: 3px solid var(--line); transition: border-color .2s ease; }
+#spotSweepVideo[data-st="ok"] { border-color: var(--st-ok); }
+#spotSweepVideo[data-st="part"] { border-color: var(--st-part); }
+#spotSweepVideo[data-st="fail"] { border-color: var(--st-fail); }
 .sweep-card .sw-metrics {
   margin-top: auto; padding-top: 7px; border-top: 1px solid var(--line);
   display: grid; gap: 3px;

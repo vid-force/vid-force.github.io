@@ -7,11 +7,25 @@
   var sweepGrid = document.getElementById("spotSweepGrid");
   var sweepVideo = document.getElementById("spotSweepVideo");
   if (sweepGrid && DATA && DATA.benchmarks && DATA.benchmarks.spot_sweep) {
-    var segStarts = [0.68, 0.0, 0.17, 0.34, 0.51];
+    /* Parts of videos/spot_oven_forces.mp4 (promo_video/spot_status/make_spot_status_video.sh): start in seconds, card index
+       (order of data.js: force profile, 20, 40, 50, 60 N; -1 = trajectory error, no card) and outcome, the colour of the part's
+       title box: ok = opens, part = opens but the door does not stay open, fail = never opens or misses the handle. */
+    var PARTS = [[0, 1, "fail"], [5.81, 2, "fail"], [10.81, 3, "part"], [16.52, 4, "part"], [20.32, 0, "ok"], [26.73, -1, "fail"]];
+    var cardPart = function (idx) { for (var k = 0; k < PARTS.length; k++) if (PARTS[k][1] === idx) return PARTS[k]; return null; };
+    var shown = null;
+    var showPart = function (t) {
+      var k = 0;
+      for (var j = 0; j < PARTS.length; j++) if (t + 0.02 >= PARTS[j][0]) k = j;
+      if (k === shown) return;
+      shown = k;
+      Array.prototype.slice.call(sweepGrid.children).forEach(function (c, j) { c.classList.toggle("active", j === PARTS[k][1]); });
+      if (sweepVideo) sweepVideo.setAttribute("data-st", PARTS[k][2]);
+    };
     DATA.benchmarks.spot_sweep.forEach(function (item, idx) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "sweep-card" + (item.safe ? " safe" : "") + (idx === 0 ? " active" : "");
+      var part = cardPart(idx);
+      btn.className = "sweep-card" + (part ? " st-" + part[2] : "");
       var keText = item.ke_j === "×" ? "&ndash;" : (item.ke_j + " J");
       btn.innerHTML =
         '<strong>' + item.cond + '</strong>' +
@@ -22,14 +36,20 @@
           '<div class="sw-row"><span>End energy</span><b>' + keText + '</b></div>' +
         '</div>';
       btn.addEventListener("click", function () {
-        Array.prototype.slice.call(sweepGrid.children).forEach(function (c, j) { c.classList.toggle("active", j === idx); });
+        if (!part) return;
+        showPart(part[0]);
         if (sweepVideo && sweepVideo.duration) {
-          sweepVideo.currentTime = segStarts[idx] * sweepVideo.duration;
+          sweepVideo.currentTime = part[0] + 0.05;
           var p = sweepVideo.play(); if (p && p.catch) p.catch(function () {});
         }
       });
       sweepGrid.appendChild(btn);
     });
+    showPart(0);
+    if (sweepVideo) {
+      sweepVideo.addEventListener("timeupdate", function () { showPart(sweepVideo.currentTime || 0); });
+      sweepVideo.addEventListener("seeked", function () { showPart(sweepVideo.currentTime || 0); });
+    }
   }
 
   /* Section 06: MuJoCo Hand-Built Twins (Rigid End Stop, Native Theme-Matched 2x2 Grid + Table 7 Chart/Table) */
