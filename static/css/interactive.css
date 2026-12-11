@@ -274,7 +274,7 @@
 .video-pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
 .video-tile { position: relative; border-radius: 12px; overflow: hidden; background: #0c1216; border: 1px solid var(--line); }
 .video-tile video { width: 100%; height: auto; display: block; }
-.tile-tag { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; font: 600 11px/1 var(--mono); }
+.tile-tag { position: absolute; left: 10px; top: 10px; padding: 5px 11px; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; font: 600 12.5px/1 var(--mono); }
 /* both clips are VidForce openings: border and tag in the "opens" colour */
 #spot-demos .video-tile { border: 2px solid var(--st-ok); }
 #spot-demos .tile-tag { background: rgba(18, 140, 46, 0.86); }
@@ -288,8 +288,8 @@
 }
 .sweep-card:hover { border-color: var(--line-strong); }
 .sweep-card.active { border-color: var(--s-blue); box-shadow: 0 0 0 2px var(--s-blue) inset; }
-.sweep-card strong { display: block; font-size: 12.8px; line-height: 1.25; margin-bottom: 3px; color: var(--ink); }
-.sweep-card .sw-out { display: block; font: 600 10.8px/1.3 var(--mono); color: var(--s-red); margin-bottom: 8px; }
+.sweep-card strong { display: block; font-size: 14px; line-height: 1.25; margin-bottom: 3px; color: var(--ink); }
+.sweep-card .sw-out { display: block; font: 600 12px/1.3 var(--mono); color: var(--s-red); margin-bottom: 8px; }
 /* Outcome of each condition, as the title boxes of the video: green opens, yellow opens but the door does not stay open,
    red never opens. Border and shade in that colour; the card of the part that plays gets a ring and a stronger shade. */
 .sweep-card.st-ok { --st: var(--st-ok); --st-ink: var(--st-ok-ink); }
@@ -312,10 +312,10 @@
 }
 .sweep-card .sw-row {
   display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
-  font-size: 10.5px; line-height: 1.35; white-space: nowrap;
+  font-size: 11.5px; line-height: 1.35; white-space: nowrap;
 }
 .sweep-card .sw-row span { color: var(--ink-3); }
-.sweep-card .sw-row b { font: 600 10.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.sweep-card .sw-row b { font: 600 11.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .sweep-card.active .sw-row b { color: var(--ink); }
 @media (max-width: 880px) {
   .spot-sweep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

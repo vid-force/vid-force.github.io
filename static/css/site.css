@@ -268,7 +268,7 @@ code { font: 400 0.86em var(--mono); color: var(--ink); background: var(--paper-
   padding: 6px 13px; border-radius: 8px;
   background: rgba(12, 20, 26, 0.72); border: 1px solid rgba(255, 255, 255, 0.22);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  font: 600 13px/1 var(--mono); color: #fff;
+  font: 600 14.5px/1 var(--mono); color: #fff;
   opacity: 0; transform: translateY(4px); pointer-events: none;
   transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
@@ -278,7 +278,7 @@ code { font: 400 0.86em var(--mono); color: var(--ink); background: var(--paper-
 .intro-const-hud .limit-alert {
   display: none; align-items: center; gap: 5px;
   padding: 3px 8px; border-radius: 999px;
-  font: 600 10.5px/1 var(--mono); color: #fff;
+  font: 600 11.5px/1 var(--mono); color: #fff;
   background: #e03b3c; box-shadow: 0 0 12px rgba(224, 59, 60, 0.55);
 }
 .intro-const-hud .limit-alert::before {
@@ -290,7 +290,7 @@ code { font: 400 0.86em var(--mono); color: var(--ink); background: var(--paper-
 .intro-chapters { display: flex; flex-wrap: wrap; gap: 6px; }
 .intro-ch-btn {
   display: inline-flex; align-items: center; gap: 7px;
-  padding: 6px 13px; border-radius: 999px; font: 500 11.5px/1 var(--mono);
+  padding: 6px 13px; border-radius: 999px; font: 500 12px/1 var(--mono);
   color: rgba(235, 243, 247, 0.78); background: rgba(14, 25, 32, 0.56); border: 1px solid rgba(255,255,255,0.18);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
