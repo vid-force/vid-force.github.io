@@ -204,7 +204,7 @@ footer.vfooter {
 }
 .footer-meta { display: flex; align-items: center; gap: 16px; }
 .logos { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; }
-.logos img { height: 22px; width: auto; }
+.logos img { height: calc(22px * var(--logo-scale, 1)); width: auto; }   /* --logo-scale: see .intro-logos in site.css */
 
 .lightbox { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(8,12,16,.88); backdrop-filter: blur(8px); opacity: 0; visibility: hidden; transition: opacity 0.22s, visibility 0.22s; cursor: zoom-out; }
 .lightbox.open { opacity: 1; visibility: visible; }
