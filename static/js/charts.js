@@ -54,7 +54,7 @@
   var protoEpPeaks = document.getElementById("protoEpPeaks");
 
   if (protoListEl && protoSvg) {
-    var pState = { selectedProto: 9, mode: "codebook", epIdx: 2 }; /* Default P10 (31.3 N) & Oven heavy pull */
+    var pState = { selectedProto: 9, mode: "stages", epIdx: 2 }; /* Default: 3-Stage Refinement on Oven Door (Heavy Pull); P10 (31.3 N) on the prototype tab */
     if (protoEpSelect) {
       DATA.episodes.forEach(function (ep, i) {
         var opt = document.createElement("option");
